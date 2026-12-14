@@ -1,0 +1,21 @@
+name: weekly-geo
+on:
+  schedule: [{ cron: '0 6 * * 1' }]   # Monday 06:00 UTC, last complete ISO week
+  workflow_dispatch: { inputs: { week: { description: 'YYYY-Www (blank = last complete)', required: false } } }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: geo } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/weekly.mjs ${{ inputs.week }}
+        env:
+          RANKSCALE_API_KEY: ${{ secrets.RANKSCALE_API_KEY }}
+          RANKSCALE_JOVEO_BRAND_ID: ${{ secrets.RANKSCALE_JOVEO_BRAND_ID }}
+      - run: |
+          git config user.name "geo-bot"; git config user.email "geo-bot@users.noreply.github.com"
+          git add data/weeks dist && git commit -m "GEO scorecard $(ls data/weeks | tail -1)" || echo "no change"
+          git push

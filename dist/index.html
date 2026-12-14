@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joveo GEO · AI visibility scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#F7F7FB; --card:#FFFFFF; --line:#ECECF3; --line2:#F2F2F7;
+  --ink:#0B0B14; --ink2:#3A3A4A; --ink3:#6B6B7B; --ink4:#9A9AA8;
+  --iris:#5454BF; --iris-l:#8680D6; --tint:#EEEDFD; --navy:#202058;
+  --good:#12805C; --good-bg:#E6F4EE; --bad:#C21F30; --bad-bg:#FBE9EB;
+  --r:20px; --sh1:0 1px 2px rgba(16,16,40,.04),0 1px 1px rgba(16,16,40,.03);
+  --sh2:0 1px 2px rgba(16,16,40,.04),0 8px 24px -8px rgba(32,32,88,.10);
+  --sh3:0 2px 4px rgba(16,16,40,.05),0 24px 48px -16px rgba(32,32,88,.18);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--canvas)}
+body{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+h1,h2,h3,.disp{font-family:Poppins,Inter,sans-serif;letter-spacing:-.02em}
+.banner{background:var(--navy);color:#DDDBFD;font-size:12px;text-align:center;padding:7px 16px}
+.banner b{color:#fff;font-weight:600}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.4) blur(14px);background:rgba(247,247,251,.78);border-bottom:1px solid rgba(220,220,235,.6)}
+.top-in{max-width:1360px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:16px}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--iris),var(--iris-l));box-shadow:0 4px 12px -4px rgba(84,84,191,.6);display:grid;place-items:center;color:#fff;font:700 14px Poppins}
+.brandname{font:600 15px Poppins;letter-spacing:-.01em}.brandname span{color:var(--ink4);font:500 12px Inter;margin-left:8px}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--ink2);font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:#1DB37A;box-shadow:0 0 0 3px rgba(29,179,122,.18)}
+.seg{position:relative;display:flex;background:#EDEDF4;border-radius:12px;padding:3px}
+.seg button{position:relative;z-index:1;border:0;background:none;font:600 13px Inter;color:var(--ink3);height:32px;padding:0 16px;border-radius:9px;cursor:pointer;transition:color .2s}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg .thumb{position:absolute;top:3px;bottom:3px;border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(16,16,40,.10),0 1px 1px rgba(16,16,40,.04);transition:all .45s var(--ease)}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;height:30px;padding:0 11px;font:500 12.5px Inter;color:var(--ink3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+.chip[aria-pressed=true]{color:var(--ink);border-color:#D6D6E4;background:#fff;box-shadow:var(--sh1)}
+.chip[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--iris)}
+
+/* page */
+main{max-width:1360px;margin:0 auto;padding:36px 32px 64px}
+.eyebrow{font:600 11.5px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--iris)}
+.hero h1{font-size:34px;line-height:1.15;font-weight:600;margin-top:8px}
+.verdict{font-size:16px;color:var(--ink2);margin-top:10px;max-width:780px}
+.verdict b{color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh2);padding:24px;position:relative;opacity:0;transform:translateY(10px);animation:rise .7s var(--ease) forwards}
+.card:hover{box-shadow:var(--sh3)}
+.card{transition:box-shadow .3s var(--ease)}
+@keyframes rise{to{opacity:1;transform:none}}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+.chd{display:flex;align-items:flex-start;gap:8px}
+.chd h3{font-size:16px;font-weight:600}
+.chd .sub{color:var(--ink3);font-size:13px;margin-top:2px}
+.lbl{font:600 13px Inter;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.q{width:16px;height:16px;border-radius:50%;border:1.5px solid #CFCFDC;color:var(--ink4);font:700 9.5px Inter;display:inline-grid;place-items:center;cursor:help;transition:all .2s;flex:none}
+.q:hover,.q:focus{border-color:var(--ink);color:var(--ink);outline:none}
+.badge{font:600 11px Inter;padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.b-lead{background:var(--good-bg);color:var(--good)}
+.b-behind{background:var(--bad-bg);color:var(--bad)}
+.b-new{background:#F1F1F6;color:var(--ink3)}
+.b-tier{background:#F4F4F8;color:var(--ink4);font-weight:500;font-size:10.5px;padding:2px 7px}
+
+/* hero KPI */
+.vis{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center;margin-top:18px}
+.ring{position:relative;width:220px;height:220px}
+.ring svg{transform:rotate(-90deg)}
+.ring .ctr,#detRing .ctr,#citRing .ctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.tick{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transform:translate(-50%,-50%)}
+.big{font:600 52px/1 Poppins;letter-spacing:-.03em}
+.big small{font-size:24px;color:var(--ink3);margin-left:2px}
+.rank{font-size:12.5px;color:var(--ink3);margin-top:8px}
+.rl{display:flex;flex-direction:column;gap:9px}
+.rr{display:grid;grid-template-columns:18px 92px 1fr 52px;align-items:center;gap:10px;font-size:13px;padding:3px 6px;margin:0 -6px;border-radius:8px;cursor:default;transition:background .2s}
+.rr:hover{background:#F6F6FA}
+.rr .pos{color:var(--ink4);font-size:11.5px}
+.rr .nm{display:flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap}
+.sw{width:9px;height:9px;border-radius:3px;flex:none}
+.sw.sec{opacity:.55}
+.track{height:10px;background:var(--line2);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;width:0;transition:width .9s var(--ease)}
+.rr .v{text-align:right;font-weight:600}
+.rr.own{background:var(--tint)}
+.rr.own:hover{background:#E6E5FB}
+
+.kpi{display:flex;flex-direction:column;height:100%}
+.kv{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.kv .n{font:600 40px/1 Poppins;letter-spacing:-.03em}
+.kv .u{color:var(--ink3);font-size:13px}
+.mini{display:grid;grid-template-columns:1fr 104px;gap:18px;align-items:center;margin-top:auto;padding-top:16px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:84px}
+.cols .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.cols .bar{width:100%;max-width:22px;border-radius:5px 5px 2px 2px;height:0;transition:height .9s var(--ease)}
+.cols .t{font-size:10px;color:var(--ink4);font-weight:500}
+.foot{font-size:12px;color:var(--ink4);margin-top:12px;display:flex;gap:6px;align-items:center}
+.foot b{color:var(--ink2);font-weight:600}
+
+/* donut cards */
+.donutwrap{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:center;margin-top:18px}
+.donut{position:relative;width:200px;height:200px}
+.donut .ctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.donut .ctr .n{font:600 34px/1 Poppins;letter-spacing:-.03em}
+.donut .ctr .l{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.donut path{cursor:pointer;transition:opacity .25s,transform .35s var(--ease);transform-origin:100px 100px}
+.donut path:hover{transform:scale(1.035)}
+.leg{display:flex;flex-direction:column;gap:4px}
+.lr{display:grid;grid-template-columns:1fr auto 54px;gap:10px;align-items:center;font-size:13px;padding:6px 8px;border-radius:9px;transition:background .2s}
+.lr:hover,.lr.hl{background:#F6F6FA}
+.lr .nm{display:flex;align-items:center;gap:8px;font-weight:500}
+.lr .v{font-weight:600;text-align:right}
+.lr .d{font-size:11px;color:var(--ink4);text-align:right}
+
+/* engine small multiples */
+.sm{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:20px}
+.sm h4{font:600 13px Inter;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sm h4 .n{color:var(--ink4);font-weight:500;font-size:11.5px}
+.eb{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;font-size:12px;margin-bottom:7px}
+.eb .nm{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eb .v{text-align:right;font-weight:600;color:var(--ink)}
+.eb .track{height:8px}
+.sm .off{opacity:.35}
+
+/* heatmap */
+.hm{display:grid;grid-template-columns:128px repeat(6,1fr) 112px;gap:6px;margin-top:20px;font-size:12px}
+.hm .h{font-weight:600;color:var(--ink3);display:flex;align-items:center;gap:6px;justify-content:center;padding-bottom:4px}
+.hm .h.l{justify-content:flex-start}
+.hm .st{font-weight:600;color:var(--ink2);display:flex;align-items:center}
+.cell{height:58px;border-radius:12px;display:grid;place-items:center;font-weight:600;font-size:13.5px;transition:transform .25s var(--ease),box-shadow .25s;cursor:default}
+.cell:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.diff{height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:13.5px}
+.diff span{font-size:10.5px;font-weight:500;opacity:.8}
+.scale{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink4);margin-top:16px}
+.scale .bar{height:8px;width:160px;border-radius:99px;background:linear-gradient(90deg,#F5F6FA,#DDDBFD,#8680D6,#5454BF)}
+
+/* trend */
+.trend{display:grid;grid-template-columns:1fr 280px;gap:28px;margin-top:16px;align-items:stretch}
+.empty{border:1.5px dashed #E1E1EC;border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--ink3);font-size:13px;padding:24px;min-height:220px;background:repeating-linear-gradient(0deg,transparent 0 43px,#F3F3F8 43px 44px)}
+.empty b{display:block;color:var(--ink);font:600 15px Poppins;margin-bottom:4px}
+.mselect{border:1px solid var(--line);border-radius:10px;height:32px;padding:0 10px;font:500 12.5px Inter;background:#fff;color:var(--ink)}
+
+/* table */
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+th{font:600 11.5px Inter;color:var(--ink3);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th span{display:inline-flex;align-items:center;gap:5px}
+td{padding:13px 12px;border-bottom:1px solid var(--line2);text-align:right}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#FAFAFD}
+tr.own td{background:var(--tint)}
+tr.own td:first-child{border-radius:10px 0 0 10px}tr.own td:last-child{border-radius:0 10px 10px 0}
+td .nm{display:flex;align-items:center;gap:8px;font-weight:600}
+td.best{color:var(--good);font-weight:700}
+td.na{color:var(--ink4)}
+.srcs{font-size:12px;color:var(--ink4);margin-top:28px;padding-top:16px;border-top:1px solid var(--line);line-height:1.7}
+
+/* tooltip */
+#tt{position:fixed;z-index:100;max-width:340px;background:rgba(11,11,18,.94);backdrop-filter:blur(10px);color:#E8E8F0;border-radius:14px;padding:14px 16px;font-size:12.5px;line-height:1.55;box-shadow:0 20px 40px -12px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06) inset;pointer-events:none;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .18s,transform .22s var(--ease)}
+#tt.on{opacity:1;transform:none}
+#tt h5{font:600 13.5px Inter;color:#fff;margin-bottom:6px}
+#tt p{margin-bottom:8px;color:#C9C9D6}
+#tt code{display:block;font:500 11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#C7C9FF;background:rgba(255,255,255,.07);border-radius:8px;padding:8px 10px;margin:8px 0;white-space:pre-wrap}
+#tt .src{font-size:11px;color:#8E8EA0;border-top:1px solid rgba(255,255,255,.08);padding-top:8px;margin-top:4px}
+#tt .row{display:flex;justify-content:space-between;gap:16px}
+#tt .row b{color:#fff;font-weight:600}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
+@media (max-width:1100px){.c7,.c6,.c5,.c4,.c3{grid-column:span 12}.sm{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="banner" id="banner"></div>
+
+<header class="top"><div class="top-in">
+  <div class="logo">J</div>
+  <div class="brandname">Joveo GEO<span>AI answer visibility</span></div>
+  <div class="sp"></div>
+  <div class="seg" id="seg" role="group" aria-label="Prompt set">
+    <div class="thumb"></div>
+    <button data-s="all" aria-pressed="true">All prompts</button>
+    <button data-s="nonbranded" aria-pressed="false">Non-branded</button>
+    <button data-s="branded" aria-pressed="false">Branded</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <span class="pill"><span class="dot"></span><span id="wkpill"></span></span>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1>How visible is Joveo when buyers ask AI?</h1>
+    <p class="verdict" id="verdict"></p>
+  </section>
+
+  <div class="grid">
+    <!-- Visibility hero -->
+    <div class="card c6" style="animation-delay:.05s">
+      <div class="chd">
+        <div style="flex:1"><div class="lbl">Visibility Score <span class="q" tabindex="0" data-fx="vis">?</span></div></div>
+        <span class="badge" id="visDelta"></span>
+        <span class="badge" id="visBadge"></span>
+      </div>
+      <div class="vis">
+        <div class="ring" id="visRing"></div>
+        <div class="rl" id="visList"></div>
+      </div>
+    </div>
+
+    <!-- Mentions -->
+    <div class="card c3 kpi" style="animation-delay:.12s">
+      <div class="chd"><div style="flex:1" class="lbl">Mentions <span class="q" tabindex="0" data-fx="ment">?</span></div><span class="badge" id="mBadge"></span></div>
+      <div class="kv"><span class="n num" id="mN">0</span><span class="u">answers name Joveo</span></div>
+      <div class="mini">
+        <div class="cols" id="mCols"></div>
+        <div id="detRing"></div>
+      </div>
+      <div class="foot">Detection rate <span class="q" tabindex="0" data-fx="det">?</span><span class="sp"></span><span class="num" id="ansN"></span>&nbsp;answers<b class="num" id="detV" style="display:none"></b></div>
+    </div>
+
+    <!-- Citations -->
+    <div class="card c3 kpi" style="animation-delay:.19s">
+      <div class="chd"><div style="flex:1" class="lbl">Citations &amp; Sources <span class="q" tabindex="0" data-fx="src">?</span></div><span class="badge" id="cBadge"></span></div>
+      <div class="kv"><span class="n num" id="sN">0</span><span class="u">joveo.com links in source lists</span></div>
+      <div class="mini">
+        <div class="cols" id="cCols"></div>
+        <div id="citRing"></div>
+      </div>
+      <div class="foot">Citation rate <span class="q" tabindex="0" data-fx="cit">?</span><span class="sp"></span>answers citing joveo.com<b class="num" id="citV" style="display:none"></b></div>
+    </div>
+
+    <!-- SoV -->
+    <div class="card c6" style="animation-delay:.26s">
+      <div class="chd"><div style="flex:1"><h3>Share of voice <span class="q" tabindex="0" data-fx="sov">?</span></h3><div class="sub">Joveo's slice of all mentions among the 6 tracked brands</div></div></div>
+      <div class="donutwrap"><div class="donut" id="sovD"></div><div class="leg" id="sovL"></div></div>
+    </div>
+    <!-- Share of citations -->
+    <div class="card c6" style="animation-delay:.32s">
+      <div class="chd"><div style="flex:1"><h3>Share of citations <span class="q" tabindex="0" data-fx="soc">?</span></h3><div class="sub">Whose own site AI engines link to, among the 6 brands</div></div></div>
+      <div class="donutwrap"><div class="donut" id="socD"></div><div class="leg" id="socL"></div></div>
+    </div>
+
+    <!-- Trend -->
+    <div class="card c12" style="animation-delay:.38s">
+      <div class="chd"><div style="flex:1"><h3>Brand performance over time</h3><div class="sub">One line per brand. Joveo is always iris; secondary competitors are dashed.</div></div>
+        <select class="mselect" aria-label="Metric"><option>Visibility Score</option><option>Detection rate</option><option>Share of voice</option><option>Share of citations</option></select></div>
+      <div class="trend">
+        <div class="empty"><div><b>History starts this week</b><span id="histTxt"></span></div></div>
+        <div class="rl" id="trendList"></div>
+      </div>
+    </div>
+
+    <!-- Engines -->
+    <div class="card c12" style="animation-delay:.44s">
+      <div class="chd"><div style="flex:1"><h3>By AI engine <span class="q" tabindex="0" data-fx="eng">?</span></h3><div class="sub">Detection rate per engine. Where Joveo wins or loses depends on the engine.</div></div></div>
+      <div class="sm" id="sm"></div>
+    </div>
+
+    <!-- Funnel -->
+    <div class="card c12" style="animation-delay:.5s">
+      <div class="chd"><div style="flex:1"><h3>Where in the buyer journey <span class="q" tabindex="0" data-fx="fun">?</span></h3><div class="sub">Detection rate by funnel stage. The last column is Joveo minus the best primary competitor.</div></div></div>
+      <div class="hm" id="hm"></div>
+      <div class="scale">0%<div class="bar"></div>higher detection <span style="margin-left:24px" class="badge b-lead">+ Joveo ahead</span><span class="badge b-behind">− Joveo behind</span></div>
+    </div>
+
+    <!-- Scorecard -->
+    <div class="card c12" style="animation-delay:.56s">
+      <div class="chd"><div style="flex:1"><h3>6-brand scorecard</h3><div class="sub">Every metric on the same prompt set. Green marks the best value in each column.</div></div></div>
+      <table id="tbl"></table>
+    </div>
+  </div>
+
+  <div class="srcs" id="srcs"></div>
+</main>
+<div id="tt" role="tooltip"></div>
+
+<script>
+const D = {"week":"2026-W51","start":"2026-12-14T00:00:00.000Z","end":"2026-12-20T23:59:59.999Z","monday":"2026-12-14","sunday":"2026-12-20","pulled_at":"2026-12-14T17:24:49.594Z","scored_at":"2026-12-14T17:38:09.464Z","source":"rankscale /executions","formula":{"version":"lite-v1","rankStep":15},"engines":["chatgpt_gui","google_ai_overview","google_ai_mode_gui","bing_ai_mode_gui"],"prompts":{"nonbranded":125,"branded":29,"all":154},"projects":{"Joveo":{"terms":4768,"active":4576,"executions":4575},"Phenom":{"terms":1208,"active":1208,"executions":1208},"Juicebox":{"terms":1180,"active":1180,"executions":1179},"Metaview":{"terms":1156,"active":1156,"executions":1156},"Appcast":{"terms":1160,"active":1160,"executions":1160},"Radancy":{"terms":1160,"active":1160,"executions":1160}},"segments":{"all":{"engines":{"Joveo":{"chatgpt_gui":{"n":154,"m":37,"v":35.2,"t3":34,"c":40,"src":256,"cit":114,"rs":64,"nr":0,"ss":3208,"sn":37},"google_ai_overview":{"n":154,"m":37,"v":36.13333333333334,"t3":35,"c":46,"src":141,"cit":212,"rs":50,"nr":0,"ss":3118,"sn":37},"google_ai_mode_gui":{"n":154,"m":34,"v":33.66666666666667,"t3":34,"c":39,"src":192,"cit":259,"rs":39,"nr":0,"ss":2960,"sn":34},"bing_ai_mode_gui":{"n":154,"m":37,"v":35.333333333333336,"t3":32,"c":40,"src":65,"cit":114,"rs":62,"nr":0,"ss":3266,"sn":37}},"Phenom":{"chatgpt_gui":{"n":154,"m":46,"v":43.199999999999996,"t3":42,"c":45,"src":422,"cit":172,"rs":88,"nr":0,"ss":3911,"sn":46},"google_ai_overview":{"n":154,"m":36,"v":34.800000000000004,"t3":33,"c":43,"src":139,"cit":222,"rs":54,"nr":0,"ss":3040,"sn":36},"google_ai_mode_gui":{"n":154,"m":43,"v":40.60000000000001,"t3":36,"c":38,"src":169,"cit":279,"rs":79,"nr":0,"ss":3510,"sn":43},"bing_ai_mode_gui":{"n":154,"m":36,"v":34.6,"t3":32,"c":28,"src":60,"cit":109,"rs":57,"nr":0,"ss":3117,"sn":36}},"Juicebox":{"chatgpt_gui":{"n":154,"m":30,"v":29.466666666666665,"t3":29,"c":29,"src":218,"cit":79,"rs":38,"nr":0,"ss":2235,"sn":30},"google_ai_overview":{"n":154,"m":31,"v":30.46666666666667,"t3":29,"c":31,"src":100,"cit":212,"rs":39,"nr":0,"ss":2180,"sn":31},"google_ai_mode_gui":{"n":154,"m":32,"v":31,"t3":30,"c":29,"src":115,"cit":211,"rs":47,"nr":0,"ss":2210,"sn":32},"bing_ai_mode_gui":{"n":154,"m":29,"v":29,"t3":29,"c":27,"src":55,"cit":85,"rs":29,"nr":0,"ss":2330,"sn":29}},"Metaview":{"chatgpt_gui":{"n":154,"m":31,"v":30.266666666666666,"t3":30,"c":32,"src":281,"cit":116,"rs":42,"nr":0,"ss":2415,"sn":31},"google_ai_overview":{"n":154,"m":31,"v":31,"t3":31,"c":29,"src":109,"cit":200,"rs":31,"nr":0,"ss":2303,"sn":31},"google_ai_mode_gui":{"n":154,"m":32,"v":30.066666666666666,"t3":30,"c":32,"src":151,"cit":248,"rs":65,"nr":0,"ss":2438,"sn":32},"bing_ai_mode_gui":{"n":154,"m":30,"v":29.6,"t3":29,"c":31,"src":73,"cit":90,"rs":36,"nr":0,"ss":2385,"sn":30}},"Appcast":{"chatgpt_gui":{"n":154,"m":37,"v":35,"t3":33,"c":32,"src":253,"cit":137,"rs":80,"nr":0,"ss":2870,"sn":37},"google_ai_overview":{"n":154,"m":35,"v":33.8,"t3":32,"c":37,"src":126,"cit":202,"rs":53,"nr":0,"ss":2723,"sn":35},"google_ai_mode_gui":{"n":154,"m":37,"v":36.4,"t3":36,"c":35,"src":170,"cit":271,"rs":46,"nr":0,"ss":2981,"sn":37},"bing_ai_mode_gui":{"n":154,"m":35,"v":34.2,"t3":33,"c":25,"src":65,"cit":107,"rs":47,"nr":0,"ss":2807,"sn":35}},"Radancy":{"chatgpt_gui":{"n":154,"m":44,"v":39,"t3":33,"c":33,"src":293,"cit":154,"rs":119,"nr":0,"ss":3545,"sn":44},"google_ai_overview":{"n":154,"m":32,"v":30.53333333333333,"t3":28,"c":30,"src":113,"cit":192,"rs":54,"nr":0,"ss":2670,"sn":32},"google_ai_mode_gui":{"n":154,"m":34,"v":33.2,"t3":31,"c":27,"src":129,"cit":240,"rs":46,"nr":0,"ss":2751,"sn":34},"bing_ai_mode_gui":{"n":154,"m":31,"v":30.53333333333333,"t3":30,"c":27,"src":53,"cit":92,"rs":38,"nr":0,"ss":2645,"sn":31}}},"funnel":{"Joveo":{"discovery":{"n":0,"m":0},"consideration":{"n":116,"m":18},"conversion":{"n":0,"m":0}},"Phenom":{"discovery":{"n":0,"m":0},"consideration":{"n":116,"m":22},"conversion":{"n":0,"m":0}},"Juicebox":{"discovery":{"n":0,"m":0},"consideration":{"n":116,"m":8},"conversion":{"n":0,"m":0}},"Metaview":{"discovery":{"n":0,"m":0},"consideration":{"n":116,"m":5},"conversion":{"n":0,"m":0}},"Appcast":{"discovery":{"n":0,"m":0},"consideration":{"n":116,"m":14},"conversion":{"n":0,"m":0}},"Radancy":{"discovery":{"n":0,"m":0},"consideration":{"n":116,"m":16},"conversion":{"n":0,"m":0}}},"sources":{"Joveo":654,"Phenom":790,"Juicebox":488,"Metaview":614,"Appcast":614,"Radancy":588},"prompts":154},"nonbranded":{"engines":{"Joveo":{"chatgpt_gui":{"n":125,"m":8,"v":6.199999999999999,"t3":5,"c":11,"src":15,"cit":12,"rs":35,"nr":0,"ss":690,"sn":8},"google_ai_overview":{"n":125,"m":8,"v":7.133333333333334,"t3":6,"c":17,"src":18,"cit":11,"rs":21,"nr":0,"ss":630,"sn":8},"google_ai_mode_gui":{"n":125,"m":5,"v":4.666666666666667,"t3":5,"c":10,"src":11,"cit":9,"rs":10,"nr":0,"ss":430,"sn":5},"bing_ai_mode_gui":{"n":125,"m":8,"v":6.333333333333334,"t3":3,"c":12,"src":14,"cit":10,"rs":33,"nr":0,"ss":648,"sn":8}},"Phenom":{"chatgpt_gui":{"n":125,"m":17,"v":14.2,"t3":13,"c":16,"src":54,"cit":22,"rs":59,"nr":0,"ss":1418,"sn":17},"google_ai_overview":{"n":125,"m":7,"v":5.8,"t3":4,"c":14,"src":15,"cit":8,"rs":25,"nr":0,"ss":580,"sn":7},"google_ai_mode_gui":{"n":125,"m":14,"v":11.6,"t3":7,"c":9,"src":10,"cit":18,"rs":50,"nr":0,"ss":1055,"sn":14},"bing_ai_mode_gui":{"n":125,"m":7,"v":5.6000000000000005,"t3":3,"c":3,"src":4,"cit":7,"rs":28,"nr":0,"ss":602,"sn":7}},"Juicebox":{"chatgpt_gui":{"n":125,"m":1,"v":0.4666666666666667,"t3":0,"c":0,"src":0,"cit":0,"rs":9,"nr":0,"ss":75,"sn":1},"google_ai_overview":{"n":125,"m":3,"v":2.466666666666667,"t3":1,"c":3,"src":4,"cit":7,"rs":11,"nr":0,"ss":230,"sn":3},"google_ai_mode_gui":{"n":125,"m":3,"v":2,"t3":1,"c":0,"src":0,"cit":5,"rs":18,"nr":0,"ss":220,"sn":3},"bing_ai_mode_gui":{"n":125,"m":0,"v":0,"t3":0,"c":1,"src":1,"cit":0,"rs":0,"nr":0,"ss":0,"sn":0}},"Metaview":{"chatgpt_gui":{"n":125,"m":2,"v":1.2666666666666666,"t3":1,"c":3,"src":3,"cit":0,"rs":13,"nr":0,"ss":150,"sn":2},"google_ai_overview":{"n":125,"m":2,"v":2,"t3":2,"c":2,"src":2,"cit":2,"rs":2,"nr":0,"ss":175,"sn":2},"google_ai_mode_gui":{"n":125,"m":3,"v":1.1333333333333333,"t3":1,"c":3,"src":3,"cit":5,"rs":35,"nr":0,"ss":260,"sn":3},"bing_ai_mode_gui":{"n":125,"m":1,"v":0.6,"t3":0,"c":3,"src":3,"cit":1,"rs":7,"nr":0,"ss":85,"sn":1}},"Appcast":{"chatgpt_gui":{"n":125,"m":8,"v":6.000000000000001,"t3":4,"c":3,"src":4,"cit":6,"rs":51,"nr":0,"ss":545,"sn":8},"google_ai_overview":{"n":125,"m":7,"v":5.800000000000001,"t3":4,"c":9,"src":9,"cit":4,"rs":25,"nr":0,"ss":520,"sn":7},"google_ai_mode_gui":{"n":125,"m":8,"v":7.4,"t3":7,"c":6,"src":9,"cit":12,"rs":17,"nr":0,"ss":655,"sn":8},"bing_ai_mode_gui":{"n":125,"m":6,"v":5.2,"t3":4,"c":1,"src":1,"cit":5,"rs":18,"nr":0,"ss":482,"sn":6}},"Radancy":{"chatgpt_gui":{"n":125,"m":15,"v":10,"t3":4,"c":4,"src":11,"cit":9,"rs":90,"nr":0,"ss":1080,"sn":15},"google_ai_overview":{"n":125,"m":4,"v":2.533333333333333,"t3":0,"c":2,"src":2,"cit":1,"rs":26,"nr":0,"ss":325,"sn":4},"google_ai_mode_gui":{"n":125,"m":5,"v":4.2,"t3":2,"c":0,"src":0,"cit":4,"rs":17,"nr":0,"ss":390,"sn":5},"bing_ai_mode_gui":{"n":125,"m":2,"v":1.5333333333333332,"t3":1,"c":0,"src":0,"cit":2,"rs":9,"nr":0,"ss":165,"sn":2}}},"funnel":{"Joveo":{"discovery":{"n":0,"m":0},"consideration":{"n":112,"m":14},"conversion":{"n":0,"m":0}},"Phenom":{"discovery":{"n":0,"m":0},"consideration":{"n":112,"m":18},"conversion":{"n":0,"m":0}},"Juicebox":{"discovery":{"n":0,"m":0},"consideration":{"n":112,"m":4},"conversion":{"n":0,"m":0}},"Metaview":{"discovery":{"n":0,"m":0},"consideration":{"n":112,"m":1},"conversion":{"n":0,"m":0}},"Appcast":{"discovery":{"n":0,"m":0},"consideration":{"n":112,"m":10},"conversion":{"n":0,"m":0}},"Radancy":{"discovery":{"n":0,"m":0},"consideration":{"n":112,"m":12},"conversion":{"n":0,"m":0}}},"sources":{"Joveo":58,"Phenom":83,"Juicebox":5,"Metaview":11,"Appcast":23,"Radancy":13},"prompts":125},"branded":{"engines":{"Joveo":{"chatgpt_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":241,"cit":102,"rs":29,"nr":0,"ss":2518,"sn":29},"google_ai_overview":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":123,"cit":201,"rs":29,"nr":0,"ss":2488,"sn":29},"google_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":181,"cit":250,"rs":29,"nr":0,"ss":2530,"sn":29},"bing_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":28,"src":51,"cit":104,"rs":29,"nr":0,"ss":2618,"sn":29}},"Phenom":{"chatgpt_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":368,"cit":150,"rs":29,"nr":0,"ss":2493,"sn":29},"google_ai_overview":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":124,"cit":214,"rs":29,"nr":0,"ss":2460,"sn":29},"google_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":159,"cit":261,"rs":29,"nr":0,"ss":2455,"sn":29},"bing_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":25,"src":56,"cit":102,"rs":29,"nr":0,"ss":2515,"sn":29}},"Juicebox":{"chatgpt_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":218,"cit":79,"rs":29,"nr":0,"ss":2160,"sn":29},"google_ai_overview":{"n":29,"m":28,"v":28,"t3":28,"c":28,"src":96,"cit":205,"rs":28,"nr":0,"ss":1950,"sn":28},"google_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":115,"cit":206,"rs":29,"nr":0,"ss":1990,"sn":29},"bing_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":26,"src":54,"cit":85,"rs":29,"nr":0,"ss":2330,"sn":29}},"Metaview":{"chatgpt_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":278,"cit":116,"rs":29,"nr":0,"ss":2265,"sn":29},"google_ai_overview":{"n":29,"m":29,"v":29,"t3":29,"c":27,"src":107,"cit":198,"rs":29,"nr":0,"ss":2128,"sn":29},"google_ai_mode_gui":{"n":29,"m":29,"v":28.933333333333334,"t3":29,"c":29,"src":148,"cit":243,"rs":30,"nr":0,"ss":2178,"sn":29},"bing_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":28,"src":70,"cit":89,"rs":29,"nr":0,"ss":2300,"sn":29}},"Appcast":{"chatgpt_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":249,"cit":131,"rs":29,"nr":0,"ss":2325,"sn":29},"google_ai_overview":{"n":29,"m":28,"v":28,"t3":28,"c":28,"src":117,"cit":198,"rs":28,"nr":0,"ss":2203,"sn":28},"google_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":161,"cit":259,"rs":29,"nr":0,"ss":2326,"sn":29},"bing_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":24,"src":64,"cit":102,"rs":29,"nr":0,"ss":2325,"sn":29}},"Radancy":{"chatgpt_gui":{"n":29,"m":29,"v":29,"t3":29,"c":29,"src":282,"cit":145,"rs":29,"nr":0,"ss":2465,"sn":29},"google_ai_overview":{"n":29,"m":28,"v":28,"t3":28,"c":28,"src":111,"cit":191,"rs":28,"nr":0,"ss":2345,"sn":28},"google_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":27,"src":129,"cit":236,"rs":29,"nr":0,"ss":2361,"sn":29},"bing_ai_mode_gui":{"n":29,"m":29,"v":29,"t3":29,"c":27,"src":53,"cit":90,"rs":29,"nr":0,"ss":2480,"sn":29}}},"funnel":{"Joveo":{"discovery":{"n":0,"m":0},"consideration":{"n":4,"m":4},"conversion":{"n":0,"m":0}},"Phenom":{"discovery":{"n":0,"m":0},"consideration":{"n":4,"m":4},"conversion":{"n":0,"m":0}},"Juicebox":{"discovery":{"n":0,"m":0},"consideration":{"n":4,"m":4},"conversion":{"n":0,"m":0}},"Metaview":{"discovery":{"n":0,"m":0},"consideration":{"n":4,"m":4},"conversion":{"n":0,"m":0}},"Appcast":{"discovery":{"n":0,"m":0},"consideration":{"n":4,"m":4},"conversion":{"n":0,"m":0}},"Radancy":{"discovery":{"n":0,"m":0},"consideration":{"n":4,"m":4},"conversion":{"n":0,"m":0}}},"sources":{"Joveo":596,"Phenom":707,"Juicebox":483,"Metaview":603,"Appcast":591,"Radancy":575},"prompts":29}},"report":{"Joveo":{"visibilityScore":11.7,"detectionRate":12.5,"avgPosition":2,"sentiment":80.8},"Phenom":{"visibilityScore":22.2,"detectionRate":23.6,"avgPosition":1.9,"sentiment":82.6},"Juicebox":{"visibilityScore":15.5,"detectionRate":15.8,"avgPosition":1.3,"sentiment":74.1},"Metaview":{"visibilityScore":14.3,"detectionRate":14.7,"avgPosition":1.6,"sentiment":77.4},"Appcast":{"visibilityScore":17.3,"detectionRate":18,"avgPosition":1.6,"sentiment":78.3},"Radancy":{"visibilityScore":16.7,"detectionRate":18,"avgPosition":2.2,"sentiment":79.8}},"missing":[]};
+const P = null;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dd=x=>{const d=new Date(x+'T00:00:00Z');return MON[d.getUTCMonth()]+' '+d.getUTCDate()};
+const WK='Week '+(+D.week.split('-W')[1]), RANGE=dd(D.monday)+'–'+dd(D.sunday)+', '+D.sunday.slice(0,4);
+const BR = [
+  {k:'Joveo',   c:'#5454BF', tier:'own'},
+  {k:'Phenom',  c:'#E8692A', tier:'primary'},
+  {k:'Juicebox',c:'#00A887', tier:'primary'},
+  {k:'Metaview',c:'#D99500', tier:'primary'},
+  {k:'Appcast', c:'#D9629A', tier:'secondary'},
+  {k:'Radancy', c:'#3E8FD6', tier:'secondary'},
+];
+const ENG = [
+  {k:'chatgpt_gui',l:'ChatGPT'},{k:'google_ai_overview',l:'AI Overview'},
+  {k:'google_ai_mode_gui',l:'AI Mode'},{k:'bing_ai_mode_gui',l:'Bing AI Mode'}];
+const RANK_STEP = D.formula.rankStep;           // w(rank) = max(0, 1 - (rank-1)/15)
+let seg=['nonbranded','branded'].includes(location.hash.slice(1))?location.hash.slice(1):'all', on=new Set(ENG.map(e=>e.k));
+
+/* ---------- metrics (same formulas the app will use) ---------- */
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+function M(b){
+  const S=D.segments[seg], e=S.engines[b], ks=ENG.map(x=>x.k).filter(k=>on.has(k));
+  const det=mean(ks.map(k=>100*e[k].m/e[k].n)), cr=mean(ks.map(k=>100*e[k].c/e[k].n));
+  const sum=f=>ks.reduce((s,k)=>s+e[k][f],0);
+  const vis=mean(ks.map(k=>100*e[k].v/e[k].n)), top3=mean(ks.map(k=>100*e[k].t3/e[k].n));
+  const ranked=sum('m')-sum('nr');
+  const pos=ranked>0?sum('rs')/ranked:NaN;
+  return {det, cr, vis, pos, w:det?vis/det:NaN, top3,
+    m:sum('m'), n:sum('n'), src:sum('src'), cit:sum('cit'),
+    sent:sum('sn')?sum('ss')/sum('sn'):NaN};
+}
+function all(){
+  const r={}; BR.forEach(b=>r[b.k]=M(b.k));
+  const sd=BR.reduce((s,b)=>s+r[b.k].det,0), sc=BR.reduce((s,b)=>s+r[b.k].cr,0);
+  BR.forEach(b=>{r[b.k].sov=100*r[b.k].det/sd; r[b.k].soc=100*r[b.k].cr/sc});
+  return r;
+}
+const f1=v=>isNaN(v)?'–':v.toFixed(1), fi=v=>Math.round(v).toLocaleString('en-US');
+const col=k=>BR.find(b=>b.k===k).c, sec=k=>BR.find(b=>b.k===k).tier==='secondary';
+
+/* ---------- tooltip dictionary ---------- */
+const FX={
+  vis:()=>({t:'AI Visibility Score (0–100%)',p:'How often an AI answer names the brand, weighted by where it ranks in that answer. 100% means named in every answer at rank #1.',
+    f:'per answer: v = named ? max(0, 1 − (rank−1)/15) : 0\nengine score = mean v over answers\nVisibility = mean over selected engines',
+    s:`Each brand scored in its own Rankscale project on ${D.segments[seg].prompts} common prompts × ${on.size} engines. Rank weighting matched Rankscale's Visibility within ±0.1 pt on W50. Source: Rankscale /executions, ${WK}.`}),
+  ment:()=>({t:'Mentions',p:'Number of answers where the brand (or a tracked alias) is named as a company. Several mentions inside one answer count once.',
+    f:'Σ answers naming the brand\n(one answer = one prompt × one engine)',s:'Deduped by normalized prompt text per engine. Source: Rankscale /executions, W50.'}),
+  det:()=>({t:'Detection rate',p:'Share of answers that name the brand at all, ignoring rank.',f:'per engine: answers naming brand ÷ answers\nheadline = mean over selected engines',s:'Mean over engines (not pooled) so a bigger engine does not dominate.'}),
+  src:()=>({t:'Sources',p:'How often joveo.com shows up in the source list next to AI answers. Each Joveo URL counts once per answer; two URLs in one answer add two. The AI does not need to name Joveo.',
+    f:'Σ over answers of distinct joveo.com URLs cited',s:'Owned-site presence across all owned domains. Source: Rankscale /executions citations[].'}),
+  cit:()=>({t:'Citation rate',p:'Share of answers whose sources include at least one URL on the brand\'s own domain.',f:'per engine: answers citing brand domain ÷ answers\nheadline = mean over selected engines',s:'Host or subdomain match on the brand domain (joveo.com, phenom.com, …).'}),
+  sov:()=>({t:'Share of voice',p:'The brand\'s slice of visibility among the 6 tracked brands only. Normalized by answers, so each brand\'s own project size does not matter.',
+    f:'SoV(b) = detection(b) ÷ Σ detection(6 brands)',s:'The 6 slices add up to 100%. Other brands AI names are excluded on purpose.'}),
+  soc:()=>({t:'Share of citations',p:'The brand\'s slice of owned-site citations among the 6 brands.',f:'SoC(b) = citation rate(b) ÷ Σ citation rate(6 brands)',s:'Earned third-party links are shown on the Citations tile, not here.'}),
+  citm:()=>({t:'Citations',p:'Number of citation references mapped to the brand mention in AI answers (earned or owned). When the brand appears, citations linked to it are summed. Third-party and owned URLs both count.',f:'Σ over answers naming the brand of |citationsMentioned|',s:'Links attached to a brand mention, earned or owned. Source: Rankscale companies[].citationsMentioned.'}),
+  eng:()=>({t:'By AI engine',p:'Detection rate on each engine separately. The headline numbers average these with equal weight.',f:'answers naming brand on engine ÷ answers on engine',s:'Engines: ChatGPT, Google AI Overview, Google AI Mode, Bing AI Mode. Toggle engines in the top bar.'}),
+  fun:()=>({t:'Funnel stage',p:'Prompts are tagged Discovery → Consideration → Conversion. A stage where Joveo trails the best primary competitor is where content should go.',f:'cell = answers naming brand in stage ÷ answers in stage\ngap = Joveo − max(Phenom, Juicebox, Metaview)',s:'Primary competitors only for the gap; Appcast and Radancy are shown for context.'}),
+  sent:()=>({t:'Sentiment (when found)',p:'How positively AI answers describe the brand when it is named. 0 = negative, 50 = neutral, 100 = positive. Only answers that name the brand contribute.',f:'mean of per-answer sentiment over answers naming the brand',s:'Per-answer sentiment from Rankscale companies[].sentiment, own project.'}),
+  posn:()=>({t:'Average position',p:'Where the brand appears in the answer\'s list of companies when it is named. #1 = first.',f:'mean rank over answers naming the brand',s:'Per-answer rank from Rankscale companies[].rank, own project.'}),
+  top3:()=>({t:'Top-3 rate',p:'Share of answers naming the brand at rank 1–3.',f:'answers with rank ≤ 3 ÷ answers',s:'Per-answer rank, mean over engines.'}),
+};
+const tt=document.getElementById('tt');
+function showTT(el,html){tt.innerHTML=html;tt.classList.add('on');
+  const r=el.getBoundingClientRect(), w=tt.offsetWidth, h=tt.offsetHeight;
+  let x=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12), y=r.bottom+10;
+  if(y+h>innerHeight-12) y=r.top-h-10; tt.style.left=x+'px'; tt.style.top=y+'px';}
+const hideTT=()=>tt.classList.remove('on');
+document.addEventListener('mouseover',e=>{const q=e.target.closest('[data-fx]');if(q){const o=FX[q.dataset.fx]();
+  showTT(q,`<h5>${o.t}</h5><p>${o.p}</p><code>${o.f}</code><div class="src">${o.s}</div>`)}
+  const h=e.target.closest('[data-tip]'); if(h) showTT(h,h.dataset.tip);});
+document.addEventListener('mouseout',e=>{if(e.target.closest('[data-fx],[data-tip]'))hideTT()});
+document.addEventListener('focusin',e=>{const q=e.target.closest('[data-fx]');if(q)q.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))});
+document.addEventListener('focusout',hideTT);
+const tipRow=(k,v)=>`<div class='row'><span>${k}</span><b>${v}</b></div>`;
+
+/* ---------- drawing helpers ---------- */
+function ring(el,pct,color,size,stroke,center){
+  const r=(size-stroke)/2, C=2*Math.PI*r;
+  el.innerHTML=`<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#F0F0F6" stroke-width="${stroke}"/>
+  <circle class="arc" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"/></svg>${center||''}`;
+  el.style.position='relative'; el.style.width=size+'px'; el.style.height=size+'px';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelector('.arc').style.strokeDashoffset=C*(1-Math.min(pct,100)/100)));
+}
+function count(el,to,fmt){const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now(),d=900;
+  const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};
+  matchMedia('(prefers-reduced-motion: reduce)').matches?el.textContent=fmt(to):requestAnimationFrame(step);}
+function donut(el,legEl,vals,key,center){
+  const size=200,R=96,r=68,cx=100; let a=-Math.PI/2; const tot=vals.reduce((s,v)=>s+v.v,0), gap=0.025;
+  const arc=(a0,a1)=>{const p=(ang,rad)=>[cx+rad*Math.cos(ang),cx+rad*Math.sin(ang)];const L=a1-a0>Math.PI?1:0;
+    const [x0,y0]=p(a0,R),[x1,y1]=p(a1,R),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r);
+    return `M${x0},${y0}A${R},${R} 0 ${L} 1 ${x1},${y1}L${x2},${y2}A${r},${r} 0 ${L} 0 ${x3},${y3}Z`};
+  let paths='';
+  vals.forEach(v=>{const s=2*Math.PI*v.v/tot, a0=a+gap/2, a1=a+Math.max(s-gap/2,gap/2+.001);
+    paths+=`<path d="${arc(a0,a1)}" fill="${col(v.k)}" fill-opacity="${sec(v.k)?.6:1}" data-k="${v.k}" data-tip="${tipRow(v.k,f1(v.v)+'%')}${tipRow('rate',f1(v.raw)+'%')}"/>`; a+=s;});
+  el.innerHTML=`<svg width="${size}" height="${size}" style="overflow:visible">${paths}</svg><div class="ctr"><div><div class="n num">${center[0]}</div><div class="l">${center[1]}</div></div></div>`;
+  legEl.innerHTML=vals.map((v,i)=>`<div class="lr ${v.k==='Joveo'?'hl':''}" data-k="${v.k}"><div class="nm"><span class="sw ${sec(v.k)?'sec':''}" style="background:${col(v.k)}"></span>${v.k}${v.k==='Joveo'?' <span class="b-tier badge">You</span>':sec(v.k)?' <span class="b-tier badge">secondary</span>':''}</div><div class="d num">#${i+1}</div><div class="v num">${f1(v.v)}%</div></div>`).join('');
+  const hl=k=>{el.querySelectorAll('path').forEach(p=>p.style.opacity=!k||p.dataset.k===k?1:.25);legEl.querySelectorAll('.lr').forEach(l=>l.classList.toggle('hl',l.dataset.k===k))};
+  [el,legEl].forEach(n=>{n.onmouseover=e=>{const t=e.target.closest('[data-k]');if(t)hl(t.dataset.k)};n.onmouseleave=()=>hl(null)});
+}
+
+/* ---------- render ---------- */
+function render(){
+  const R=all(), J=R.Joveo, S=D.segments[seg];
+  const byVis=[...BR].sort((a,b)=>R[b.k].vis-R[a.k].vis);
+  const jRank=byVis.findIndex(b=>b.k==='Joveo')+1;
+  const prim=BR.filter(b=>b.tier==='primary'), bestP=prim.reduce((m,b)=>R[b.k].vis>R[m.k].vis?b:m);
+  const lead=J.vis>=R[bestP.k].vis;
+  const segName={all:'all prompts',nonbranded:'non-branded prompts',branded:'branded prompts'}[seg];
+
+  document.getElementById('banner').innerHTML=`<b>${WK} · ${RANGE}</b> · scored on ${D.prompts.all} prompts common to all 6 Rankscale projects (${D.prompts.nonbranded} non-branded · ${D.prompts.branded} branded)${D.missing.length?' · <b>no data for '+D.missing.join(', ')+'</b>':''}`;
+  document.getElementById('wkpill').textContent=D.week+' · '+RANGE.split(',')[0];
+  const vd=document.getElementById('visDelta');
+  if(P&&P.segments[seg]){const pe=P.segments[seg].engines.Joveo,ks=ENG.map(x=>x.k).filter(k=>on.has(k)&&pe[k]&&pe[k].n);
+    const pv=mean(ks.map(k=>100*pe[k].v/pe[k].n)),d=J.vis-pv;vd.className='badge '+(d>0.05?'b-lead':d<-0.05?'b-behind':'b-new');vd.textContent=(d>0.05?'▲ ':d<-0.05?'▼ ':'• ')+Math.abs(d).toFixed(1)+' pts WoW';}
+  else{vd.className='badge b-new';vd.textContent='First week';}
+  document.getElementById('histTxt').innerHTML=`${D.week} is the first scored week. Each Monday adds a point,<br>and WoW deltas appear on every tile.`;
+  const hasF=Object.keys(S.funnel.Joveo).filter(st=>S.funnel.Joveo[st].n>=20).length>=2; // need ≥2 tagged stages
+  document.getElementById('hm').closest('.card').style.display=hasF?'':'none';
+  document.getElementById('eyebrow').textContent=`${WK} · ${RANGE} · US English · ${on.size} AI engines · ${S.prompts} common prompts`;
+  const gap=(J.vis-R[bestP.k].vis);
+  document.getElementById('verdict').innerHTML= lead
+    ? `On ${segName}, Joveo is <b>#${jRank} of 6</b> with a Visibility Score of <b>${f1(J.vis)}%</b>, <b>${f1(gap)} pts</b> ahead of ${bestP.k}, the strongest primary competitor.`
+    : `On ${segName}, <b>${bestP.k} leads Joveo</b> by <b>${f1(-gap)} pts</b> of visibility. Joveo is #${jRank} of 6 at ${f1(J.vis)}%.`;
+
+  const vb=document.getElementById('visBadge'); vb.className='badge '+(lead?'b-lead':'b-behind'); vb.textContent=lead?'Leading':'Behind '+bestP.k;
+  ring(document.getElementById('visRing'),J.vis,'url(#g)',220,16,
+    `<div class="ctr"><div><div class="big num"><span id="visN">0</span><small>%</small></div><div class="rank">#${jRank} of 6 brands</div></div></div>`);
+  document.querySelector('#visRing svg').insertAdjacentHTML('afterbegin','<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8680D6"/><stop offset="1" stop-color="#5454BF"/></linearGradient></defs>');
+  count(document.getElementById('visN'),J.vis,f1);
+  { const vr=document.getElementById('visRing'), rad=(220-16)/2;
+    BR.filter(b=>b.k!=='Joveo').forEach(b=>{const a=2*Math.PI*R[b.k].vis/100-Math.PI/2;
+      vr.insertAdjacentHTML('beforeend',`<span class="tick" style="left:${110+rad*Math.cos(a)}px;top:${110+rad*Math.sin(a)}px;background:${b.c}" data-tip="<h5>${b.k}</h5>${tipRow('Visibility',f1(R[b.k].vis)+'%')}"></span>`)}); }
+  const vmax=Math.max(...BR.map(b=>R[b.k].vis));
+  document.getElementById('visList').innerHTML=byVis.map((b,i)=>`<div class="rr ${b.k==='Joveo'?'own':''}" data-tip="<h5>${b.k}</h5>${tipRow('Visibility',f1(R[b.k].vis)+'%')}${tipRow('Detection',f1(R[b.k].det)+'%')}${tipRow('Avg rank',isNaN(R[b.k].pos)?'–':'#'+R[b.k].pos.toFixed(1))}${tipRow('Rankscale /report',D.report[b.k]&&D.report[b.k].visibilityScore!=null?f1(+D.report[b.k].visibilityScore)+'%':'–')}">
+    <span class="pos num">${i+1}</span><span class="nm"><span class="sw ${sec(b.k)?'sec':''}" style="background:${b.c}"></span>${b.k}</span>
+    <div class="track"><div class="fill" style="background:${b.c};opacity:${sec(b.k)?.6:1}" data-w="${100*R[b.k].vis/vmax}"></div></div><span class="v num">${f1(R[b.k].vis)}%</span></div>`).join('');
+
+  // mentions
+  count(document.getElementById('mN'),J.m,fi);
+  document.getElementById('detV').textContent=f1(J.det)+'%'; document.getElementById('ansN').textContent=fi(J.n);
+  ring(document.getElementById('detRing'),J.det,'#5454BF',104,10,`<div class="ctr"><div style="text-align:center"><div class="num" style="font:600 20px Poppins">${f1(J.det)}%</div><div style="font-size:10.5px;color:#9A9AA8">detected</div></div></div>`);
+  const cols=(id,key,fmt)=>{const mx=Math.max(...BR.map(b=>R[b.k][key]));document.getElementById(id).innerHTML=BR.map(b=>`<div class="col" data-tip="<h5>${b.k}</h5>${tipRow(fmt[0],fmt[1](R[b.k]))}"><div class="bar" style="background:${b.c};opacity:${sec(b.k)?.55:1}" data-h="${100*R[b.k][key]/mx}"></div><span class="t">${b.k.slice(0,2)}</span></div>`).join('')};
+  cols('mCols','m',['Mentions',r=>fi(r.m)]);
+  const db=document.getElementById('mBadge'), mRank=[...BR].sort((a,b)=>R[b.k].m-R[a.k].m).findIndex(b=>b.k==='Joveo')+1;
+  db.className='badge '+(mRank===1?'b-lead':'b-behind'); db.textContent=mRank===1?'#1 of 6':'#'+mRank+' of 6';
+  // citations
+  count(document.getElementById('sN'),J.src,fi);
+  document.getElementById('citV').textContent=f1(J.cr)+'%';
+  ring(document.getElementById('citRing'),J.cr,'#5454BF',104,10,`<div class="ctr"><div style="text-align:center"><div class="num" style="font:600 20px Poppins">${f1(J.cr)}%</div><div style="font-size:10.5px;color:#9A9AA8">cite us</div></div></div>`);
+  cols('cCols','src',['Sources',r=>fi(r.src)]);
+  const cb=document.getElementById('cBadge'), cRank=[...BR].sort((a,b)=>R[b.k].src-R[a.k].src).findIndex(b=>b.k==='Joveo')+1;
+  cb.className='badge '+(cRank===1?'b-lead':'b-behind'); cb.textContent=cRank===1?'#1 of 6':'#'+cRank+' of 6';
+
+  // donuts
+  const dv=key=>[...BR].map(b=>({k:b.k,v:R[b.k][key],raw:key==='sov'?R[b.k].det:R[b.k].cr})).sort((a,b)=>b.v-a.v);
+  donut(document.getElementById('sovD'),document.getElementById('sovL'),dv('sov'),'sov',[f1(J.sov)+'%','Joveo SoV']);
+  donut(document.getElementById('socD'),document.getElementById('socL'),dv('soc'),'soc',[f1(J.soc)+'%','Joveo share']);
+
+  // trend side list
+  document.getElementById('trendList').innerHTML=`<div style="font-size:12px;color:#9A9AA8;margin-bottom:4px">${D.week} · Visibility</div>`+byVis.map(b=>`<div class="lr ${b.k==='Joveo'?'hl':''}"><div class="nm"><svg width="18" height="8"><line x1="1" y1="4" x2="17" y2="4" stroke="${b.c}" stroke-width="2.5" stroke-linecap="round" ${sec(b.k)?'stroke-dasharray="3 3"':''}/></svg>${b.k}</div><div></div><div class="v num">${f1(R[b.k].vis)}%</div></div>`).join('');
+
+  // engines
+  document.getElementById('sm').innerHTML=ENG.map(e=>{const rows=BR.map(b=>({b,v:100*S.engines[b.k][e.k].m/S.engines[b.k][e.k].n})).sort((x,y)=>y.v-x.v);
+    const mx=Math.max(...rows.map(r=>r.v))||1, jr=rows.findIndex(r=>r.b.k==='Joveo')+1;
+    return `<div class="${on.has(e.k)?'':'off'}"><h4>${e.l} <span class="n num">${fi(S.engines.Joveo[e.k].n)} answers</span><span class="badge ${jr===1?'b-lead':'b-behind'}" style="margin-left:auto">#${jr}</span></h4>
+    ${rows.map(r=>`<div class="eb" data-tip="<h5>${r.b.k} · ${e.l}</h5>${tipRow('Detection',f1(r.v)+'%')}${tipRow('Answers naming',S.engines[r.b.k][e.k].m)}"><span class="nm">${r.b.k}</span><div class="track"><div class="fill" style="background:${r.b.c};opacity:${sec(r.b.k)?.6:1}" data-w="${100*r.v/mx}"></div></div><span class="v num">${f1(r.v)}</span></div>`).join('')}</div>`}).join('');
+
+  // heatmap
+  const st=['discovery','consideration','conversion'], stl={discovery:'Discovery',consideration:'Consideration',conversion:'Conversion'};
+  const rate=(b,s)=>{const x=S.funnel[b][s];return x.n?100*x.m/x.n:NaN};
+  const allR=st.flatMap(s=>BR.map(b=>rate(b.k,s))).filter(v=>!isNaN(v)), hmax=Math.max(...allR)||1;
+  const shade=v=>{if(isNaN(v))return['#FAFAFC','#C0C0CC'];const t=v/hmax;const stops=[[245,246,250],[221,219,253],[134,128,214],[84,84,191]];
+    const p=t*3,i=Math.min(2,Math.floor(p)),f=p-i,c=stops[i].map((x,j)=>Math.round(x+(stops[i+1][j]-x)*f));return[`rgb(${c})`,t>.55?'#fff':'#20203A']};
+  let h=`<div class="h l">Stage</div>`+BR.map(b=>`<div class="h"><span class="sw ${sec(b.k)?'sec':''}" style="background:${b.c}"></span>${b.k}</div>`).join('')+`<div class="h">vs best primary</div>`;
+  st.forEach(s=>{h+=`<div class="st">${stl[s]}</div>`;
+    BR.forEach(b=>{const v=rate(b.k,s),[bg,fg]=shade(v);h+=`<div class="cell num" style="background:${bg};color:${fg}" data-tip="<h5>${b.k} · ${stl[s]}</h5>${tipRow('Detection',f1(v)+'%')}${tipRow('Answers',fi(S.funnel[b.k][s].n))}">${S.funnel[b.k][s].n?f1(v)+'%':'–'}</div>`});
+    const bp=prim.reduce((m,b)=>rate(b.k,s)>rate(m.k,s)?b:m), d=rate('Joveo',s)-rate(bp.k,s);
+    h+=`<div class="diff num" style="background:${isNaN(d)?'#FAFAFC':d>=0?'var(--good-bg)':'var(--bad-bg)'};color:${d>=0?'var(--good)':'var(--bad)'}">${isNaN(d)?'–':(d>=0?'+':'−')+f1(Math.abs(d))+' pts'}<span>vs ${bp.k}</span></div>`});
+  document.getElementById('hm').innerHTML=h;
+
+  // table
+  const cols2=[['Visibility','vis',v=>f1(v)+'%',1,'vis'],['Detection','det',v=>f1(v)+'%',1,'det'],['Share of voice','sov',v=>f1(v)+'%',1,'sov'],['Mentions','m',fi,1,'ment'],['Citation rate','cr',v=>f1(v)+'%',1,'cit'],['Citations','cit',fi,1,'citm'],['Sources','src',fi,1,'src'],['Sentiment','sent',v=>isNaN(v)?'–':v.toFixed(1),1,'sent'],['Avg position','pos',v=>isNaN(v)?'–':'#'+v.toFixed(1),-1,'posn'],['Top-3','top3',v=>f1(v)+'%',1,'top3']];
+  const best={}; cols2.forEach(([,k,,dir])=>{best[k]=dir>0?Math.max(...BR.map(b=>R[b.k][k])):Math.min(...BR.map(b=>R[b.k][k]))});
+  document.getElementById('tbl').innerHTML=`<thead><tr><th>Brand</th>${cols2.map(c=>`<th><span>${c[0]} <span class="q" tabindex="0" data-fx="${c[4]}">?</span></span></th>`).join('')}</tr></thead><tbody>`+
+    byVis.map(b=>`<tr class="${b.k==='Joveo'?'own':''}"><td><div class="nm"><span class="sw ${sec(b.k)?'sec':''}" style="background:${b.c}"></span>${b.k} ${b.tier==='own'?'<span class="badge b-tier">You</span>':`<span class="badge b-tier">${b.tier}</span>`}</div></td>${cols2.map(([,k,fmt])=>`<td class="num ${R[b.k][k]===best[k]?'best':''}">${fmt(R[b.k][k])}</td>`).join('')}</tr>`).join('')+'</tbody>';
+
+  document.getElementById('srcs').innerHTML=`<b>Sources.</b> Rankscale /executions for each brand's own project, ISO week ${D.week} (${RANGE}), US, read-only, pulled ${D.pulled_at.slice(0,10)}. Only prompts common to all 6 projects are scored (non-branded: identical text; branded: same template with the brand name swapped). Answers deduped by normalized prompt text per engine (${fi(J.n)} Joveo answers in this view). Rates are means over the ${on.size} selected engines. Brand domains: joveo.com, phenom.com, juicebox.ai, metaview.ai, appcast.io, radancy.com. ${P?'WoW vs '+P.week+'.':'No week-over-week yet: this is the first scored week.'}`;
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll('.fill[data-w]').forEach(f=>f.style.width=f.dataset.w+'%');
+    document.querySelectorAll('.bar[data-h]').forEach(f=>f.style.height=Math.max(3,f.dataset.h)+'%');}));
+}
+
+/* ---------- controls ---------- */
+const segEl=document.getElementById('seg'), thumb=segEl.querySelector('.thumb');
+function moveThumb(){const b=segEl.querySelector('[aria-pressed=true]');thumb.style.left=b.offsetLeft+'px';thumb.style.width=b.offsetWidth+'px'}
+segEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;segEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));seg=b.dataset.s;moveThumb();render()};
+document.getElementById('chips').innerHTML=ENG.map(e=>`<button class="chip" aria-pressed="true" data-e="${e.k}"><i></i>${e.l}</button>`).join('');
+document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(on.has(b.dataset.e)&&on.size===1)return; on.has(b.dataset.e)?on.delete(b.dataset.e):on.add(b.dataset.e);
+  b.setAttribute('aria-pressed',on.has(b.dataset.e));render()};
+addEventListener('load',moveThumb); addEventListener('resize',moveThumb);
+segEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===seg));
+render(); setTimeout(moveThumb,50);
+</script>
+</body>
+</html>
