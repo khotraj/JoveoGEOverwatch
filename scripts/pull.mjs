@@ -5,38 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BRANDS, ENGINES } from '../config/brands.mjs';
 import { lastCompleteWeek, weekWindow } from '../lib/week.mjs';
+import { client, projectId } from '../lib/rankscale.mjs';
 
-const KEY = process.env.RANKSCALE_KEY_RUST_METRICS_API_KEY || process.env.RANKSCALE_API_KEY;
-if (!KEY) { console.error('Missing RANKSCALE_API_KEY (name only).'); process.exit(1); }
-const BASE = 'https://rankscale.ai';
 const week = process.argv[2] || lastCompleteWeek();
 const { start, end } = weekWindow(week);
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'data', 'raw', week);
 fs.mkdirSync(OUT, { recursive: true });
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-let calls = 0;
-async function call(method, p, body) {
-  for (let attempt = 0; attempt < 6; attempt++) {
-    calls++;
-    const res = await fetch(BASE + p, {
-      method,
-      headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const txt = await res.text();
-    let j; try { j = JSON.parse(txt); } catch { j = null; }
-    if (res.status === 429) { await sleep(1000 * 2 ** attempt); continue; }
-    if (res.status === 503 && j?.error?.code === 'sentiment_in_progress') {
-      await sleep(1000 * (j.error.details?.retryAfterSeconds || 30)); continue;
-    }
-    if (!res.ok || !j?.success) throw new Error(`${method} ${p} -> ${res.status} ${j?.error?.code || ''} ${j?.error?.message || txt.slice(0, 200)}`);
-    return j.data;
-  }
-  throw new Error(`${method} ${p}: retries exhausted`);
-}
-
-const resolveId = b => b.projectId || process.env[b.projectEnv];
+const rs = client();
+const call = rs.call;
 
 async function main() {
   console.log(`Pull ${week} (${start} .. ${end})`);
@@ -45,18 +22,9 @@ async function main() {
   const manifest = { week, start, end, pulled_at: new Date().toISOString(), source: 'rankscale', projects: {} };
 
   for (const b of BRANDS) {
-    const brandId = resolveId(b);
+    const brandId = projectId(b);
     if (!brandId) throw new Error(`No project id for ${b.key} (env ${b.projectEnv})`);
-    // search terms: grow limit until short page (G1)
-    let limit = 5000, terms;
-    for (;;) {
-      const d = await call('GET', `/v1/metrics/search-terms?brandId=${encodeURIComponent(brandId)}&limit=${limit}`);
-      terms = d.searchTerms || [];
-      if (terms.length < limit) break;
-      limit *= 2;
-    }
-    const byId = new Map(terms.map(t => [t.id, t]));
-    terms = [...byId.values()];
+    let terms = await rs.terms(brandId);
     // All terms on live engines, any status: a term deactivated mid-week still has that week's answers.
     const active = terms.filter(t => ENGINES.includes((t.aiSearchEngines || [])[0]));
 
@@ -91,8 +59,8 @@ async function main() {
 
   const after = await call('GET', '/v1/metrics/credits?includeRunway=true');
   manifest.credits = { before: before.rankCredits, after: after.rankCredits };
-  manifest.calls = calls;
+  manifest.calls = rs.stats.calls;
   fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
-  console.log(`credits after: rank ${after.rankCredits} (delta ${(after.rankCredits - before.rankCredits).toFixed(2)}) · ${calls} calls`);
+  console.log(`credits after: rank ${after.rankCredits} (delta ${(after.rankCredits - before.rankCredits).toFixed(2)}) · ${rs.stats.calls} calls`);
 }
 main().catch(e => { console.error(e.message); process.exit(1); });

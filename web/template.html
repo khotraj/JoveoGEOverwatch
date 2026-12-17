@@ -170,6 +170,102 @@ td.na{color:var(--ink4)}
 #tt .row{display:flex;justify-content:space-between;gap:16px}
 #tt .row b{color:#fff;font-weight:600}
 
+/* top bar fit */
+.top-in{gap:12px}
+.seg button,.chip,.pill,.views button{white-space:nowrap}
+.seg button{padding:0 13px}
+.chip{padding:0 9px;font-size:12px}
+@media (max-width:1500px){.brandname span{display:none}}
+@media (max-width:1280px){.chip i{display:none}.pill{display:none}}
+/* view tabs */
+.views{display:flex;gap:2px;margin-left:20px;height:30px;align-items:stretch}
+.views button{border:0;background:none;font:600 13px Inter;color:var(--ink3);padding:0 12px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s}
+.views button:hover{background:#EDEDF4;color:var(--ink)}
+.views button[aria-selected=true]{background:var(--tint);color:var(--iris)}
+.views .cnt{font:600 11px Inter;background:#fff;border:1px solid var(--line);color:var(--ink3);border-radius:99px;padding:0 7px;height:18px;display:inline-grid;place-items:center}
+.views button[aria-selected=true] .cnt{border-color:#D9D7FA;color:var(--iris)}
+[hidden]{display:none!important}
+
+/* trend chart */
+.tchart{position:relative;min-height:280px}
+.tchart svg{display:block;overflow:visible}
+.tchart .ax{font:500 11px Inter;fill:var(--ink4)}
+.tchart .axw{font:600 11.5px Inter;fill:var(--ink2)}
+.tchart .grid line{stroke:#EFEFF5}
+.tchart .ann line{stroke:#9A9AA8;stroke-dasharray:3 4}
+.tchart .ann rect{fill:#fff;stroke:#D6D6E4}
+.tchart .ann text{font:600 11px Inter;fill:var(--ink2)}
+.tchart .ann{cursor:help}
+.tchart .ann:hover rect{stroke:var(--ink3)}
+.tchart .xh{stroke:#C9C9D6;stroke-width:1}
+.tnote{font-size:12px;color:var(--ink4);margin-top:8px}
+
+/* prompts view */
+.phead{display:flex;align-items:flex-end;gap:24px}
+.phead>div{flex:1}
+.btn{border:0;border-radius:12px;height:40px;padding:0 18px;font:600 13.5px Inter;color:#fff;background:linear-gradient(135deg,var(--iris),#6A64D2);box-shadow:0 6px 16px -6px rgba(84,84,191,.55);cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px rgba(84,84,191,.6)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:var(--sh1)}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.fl{display:flex;align-items:center;gap:8px;font:600 12px Inter;color:var(--ink3)}
+.seg.small button{height:28px;font-size:12.5px;padding:0 12px}
+.fchips{display:flex;gap:6px}
+.fchip{border:1px solid var(--line);background:#fff;border-radius:99px;height:30px;padding:0 12px;font:500 12.5px Inter;color:var(--ink3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+.fchip b{font-weight:600;color:var(--ink4)}
+.fchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fchip[aria-pressed=true] b{color:#C9C9D6}
+.search{border:1px solid var(--line);border-radius:10px;height:32px;padding:0 12px;font:500 12.5px Inter;flex:1;min-width:160px;background:#fff}
+.search:focus,.mselect:focus{outline:2px solid #D9D7FA;border-color:var(--iris-l)}
+.ptbl{margin-top:12px}
+.ptbl td{vertical-align:middle;padding:11px 12px}
+.ptbl td.pt{text-align:left;max-width:520px}
+.ptbl .ptx{color:var(--ink);font-weight:500;line-height:1.4}
+.ptbl .tags{display:flex;gap:6px;margin-top:4px}
+.ptbl .tg{font:600 10.5px Inter;color:var(--ink4);background:#F4F4F8;border-radius:6px;padding:1px 7px}
+.ptbl .tg.stg{text-transform:capitalize}
+.ptbl .tg.br{color:var(--iris);background:var(--tint)}
+.edots{display:inline-flex;gap:5px}
+.edots i{width:10px;height:10px;border-radius:50%;background:#EDEDF4;border:1.5px solid #E1E1EC}
+.edots i.y{border-color:transparent}
+.edots i.na{background:repeating-linear-gradient(45deg,#F4F4F8 0 2px,#E4E4EC 2px 3px)}
+.vcell{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center;min-width:140px}
+.vcell .track{height:8px}
+.bo{display:inline-flex;align-items:center;gap:7px;justify-content:flex-end;font-weight:500}
+.b-nobody{background:#F1F1F6;color:var(--ink3)}
+.pcount{font-size:12px;color:var(--ink4);margin-top:14px}
+.pend{border:1px solid #E4E2FB;background:linear-gradient(180deg,#FBFBFF,#F6F5FF);border-radius:14px;padding:14px 16px;margin-top:16px}
+.pend h4{font:600 13px Inter;display:flex;align-items:center;gap:8px}
+.pend .pe{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:start;font-size:12.5px;padding:10px 0;border-top:1px solid #ECEAFB}
+.pend .pe:first-of-type{border-top:0}
+.pend .pe .w{color:var(--ink3)}
+.pend .pe ul{margin:4px 0 0 16px;padding:0;color:var(--ink2)}
+.pend .st{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.spin{width:10px;height:10px;border-radius:50%;border:2px solid #CFCDF6;border-top-color:var(--iris);animation:sp 0.9s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* add drawer */
+.scrim{position:fixed;inset:0;background:rgba(16,16,40,.28);backdrop-filter:blur(2px);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fff;z-index:61;box-shadow:-24px 0 60px -20px rgba(32,32,88,.3);transform:translateX(102%);transition:transform .4s var(--ease);display:flex;flex-direction:column}
+.drawer:not(.on){visibility:hidden;transition:transform .4s var(--ease),visibility 0s .4s}
+.drawer.on{transform:none}
+.drawer .dh{padding:24px 28px 8px;display:flex;align-items:flex-start;gap:12px}
+.drawer .dh h3{font-size:20px;font-weight:600}
+.drawer .x{margin-left:auto;border:0;background:#F4F4F8;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:16px;color:var(--ink3)}
+.drawer .db{padding:8px 28px;overflow:auto;flex:1}
+.drawer .df{padding:16px 28px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.drawer textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:14px;padding:14px;font:500 13.5px/1.6 Inter;resize:vertical}
+.drawer textarea:focus,.drawer input:focus{outline:2px solid #D9D7FA;border-color:var(--iris-l)}
+.drawer input{border:1px solid var(--line);border-radius:10px;height:36px;padding:0 12px;font:500 13px Inter;width:100%}
+.drawer label{display:block;font:600 12px Inter;color:var(--ink3);margin:16px 0 6px}
+.drawer .hint{font-size:12.5px;color:var(--ink3);line-height:1.55}
+.drawer .note{background:#FFF8E8;border:1px solid #F3E2B5;color:#6B5310;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55;margin-top:12px}
+.drawer .note code{font:500 11.5px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.05);padding:1px 5px;border-radius:5px}
+.pv{margin-top:14px;font-size:12.5px}
+.pv .pvr{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line2)}
+.pv .pvr span:last-child{color:var(--ink2)}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
 @media (max-width:1100px){.c7,.c6,.c5,.c4,.c3{grid-column:span 12}.sm{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -180,11 +276,15 @@ td.na{color:var(--ink4)}
 <header class="top"><div class="top-in">
   <div class="logo">J</div>
   <div class="brandname">Joveo GEO<span>AI answer visibility</span></div>
+  <nav class="views" id="views" role="tablist" aria-label="View">
+    <button role="tab" data-v="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-v="prompts" aria-selected="false">Prompts <span class="cnt num" id="pCnt"></span></button>
+  </nav>
   <div class="sp"></div>
   <div class="seg" id="seg" role="group" aria-label="Prompt set">
     <div class="thumb"></div>
-    <button data-s="all" aria-pressed="true">All prompts</button>
-    <button data-s="nonbranded" aria-pressed="false">Non-branded</button>
+    <button data-s="nonbranded" aria-pressed="true">Non-branded</button>
+    <button data-s="all" aria-pressed="false">All prompts</button>
     <button data-s="branded" aria-pressed="false">Branded</button>
   </div>
   <div class="chips" id="chips"></div>
@@ -192,6 +292,7 @@ td.na{color:var(--ink4)}
 </div></header>
 
 <main>
+<div id="vOverview">
   <section class="hero">
     <div class="eyebrow" id="eyebrow"></div>
     <h1>How visible is Joveo when buyers ask AI?</h1>
@@ -248,9 +349,9 @@ td.na{color:var(--ink4)}
     <!-- Trend -->
     <div class="card c12" style="animation-delay:.38s">
       <div class="chd"><div style="flex:1"><h3>Brand performance over time</h3><div class="sub">One line per brand. Joveo is always iris; secondary competitors are dashed.</div></div>
-        <select class="mselect" aria-label="Metric"><option>Visibility Score</option><option>Detection rate</option><option>Share of voice</option><option>Share of citations</option></select></div>
+        <select class="mselect" id="tMetric" aria-label="Metric"><option value="vis">Visibility Score</option><option value="det">Detection rate</option><option value="sov">Share of voice</option><option value="soc">Share of citations</option></select></div>
       <div class="trend">
-        <div class="empty"><div><b>History starts this week</b><span id="histTxt"></span></div></div>
+        <div><div class="tchart" id="tchart"></div><div class="tnote" id="histTxt"></div></div>
         <div class="rl" id="trendList"></div>
       </div>
     </div>
@@ -275,13 +376,59 @@ td.na{color:var(--ink4)}
     </div>
   </div>
 
+</div>
+
+<div id="vPrompts" hidden>
+  <section class="hero phead">
+    <div>
+      <div class="eyebrow" id="pEyebrow"></div>
+      <h1>Prompts being tracked</h1>
+      <p class="verdict" id="pVerdict"></p>
+    </div>
+    <button class="btn" id="addBtn">+ Add prompts</button>
+  </section>
+  <div class="grid"><div class="card c12">
+    <div class="frow">
+      <label class="fl">Brand <select id="fBrand" class="mselect" aria-label="Brand"></select></label>
+      <div class="seg small" id="seg2" role="group" aria-label="Prompt set">
+        <div class="thumb"></div>
+        <button data-s="nonbranded">Non-branded</button><button data-s="branded">Branded</button><button data-s="all">All</button>
+      </div>
+      <div class="fchips" id="fStatus" role="group" aria-label="Status"></div>
+      <label class="fl">Sort <select id="fSort" class="mselect" aria-label="Sort">
+        <option value="needs">Needs work first</option><option value="leading">Leading first</option><option value="vis">Highest visibility</option><option value="az">A–Z</option></select></label>
+      <input id="fQ" class="search" type="search" placeholder="Search prompts" aria-label="Search prompts">
+    </div>
+    <div id="pending"></div>
+    <table id="ptbl" class="ptbl"></table>
+    <div class="pcount" id="pcount"></div>
+  </div></div>
+</div>
+
   <div class="srcs" id="srcs"></div>
 </main>
 <div id="tt" role="tooltip"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Add prompts" aria-hidden="true">
+  <div class="dh"><div><div class="eyebrow">Add to tracking</div><h3>Add prompts</h3></div><button class="x" id="dClose" aria-label="Close">✕</button></div>
+  <div class="db">
+    <p class="hint">Paste one prompt per line. Each prompt is added to <b>all 6 brand projects</b> on the 4 AI engines and <b>run right away</b>. A prompt naming a brand (e.g. "Is Joveo good for…") is a branded prompt: each project gets it with its own brand name swapped in. Prompts already tracked are skipped.</p>
+    <div id="dOff" class="note" hidden></div>
+    <label for="dText">Prompts</label>
+    <textarea id="dText" placeholder="best programmatic job advertising platforms for hourly hiring&#10;is Joveo good for staffing agencies?"></textarea>
+    <label for="dBy">Added by (shown on the chart note)</label>
+    <input id="dBy" maxlength="60" placeholder="Your name">
+    <div class="pv" id="dPrev"></div>
+  </div>
+  <div class="df"><button class="btn" id="dGo" disabled>Add &amp; run now</button><button class="btn ghost" id="dCancel">Cancel</button><span class="hint" id="dMsg"></span></div>
+</aside>
 
 <script>
 const D = /*DATA*/null;
 const P = /*PREV*/null;
+const HIST = /*HIST*/[];   // every scored week up to D (trend)
+const LOG = /*LOG*/[];     // data/prompt-log.json (annotations + pending)
+/*LIB*/
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dd=x=>{const d=new Date(x+'T00:00:00Z');return MON[d.getUTCMonth()]+' '+d.getUTCDate()};
 const WK='Week '+(+D.week.split('-W')[1]), RANGE=dd(D.monday)+'–'+dd(D.sunday)+', '+D.sunday.slice(0,4);
@@ -297,12 +444,15 @@ const ENG = [
   {k:'chatgpt_gui',l:'ChatGPT'},{k:'google_ai_overview',l:'AI Overview'},
   {k:'google_ai_mode_gui',l:'AI Mode'},{k:'bing_ai_mode_gui',l:'Bing AI Mode'}];
 const RANK_STEP = D.formula.rankStep;           // w(rank) = max(0, 1 - (rank-1)/15)
-let seg=['nonbranded','branded'].includes(location.hash.slice(1))?location.hash.slice(1):'all', on=new Set(ENG.map(e=>e.k));
+// default view: non-branded (management decision 2026-12-17). Hash: #prompts/branded etc.
+const HP=location.hash.slice(1).split('/');
+let seg=['all','nonbranded','branded'].find(x=>HP.includes(x))||'nonbranded', view=HP.includes('prompts')?'prompts':'overview', on=new Set(ENG.map(e=>e.k));
+const syncHash=()=>history.replaceState(null,'','#'+(view==='prompts'?'prompts/':'')+seg);
 
 /* ---------- metrics (same formulas the app will use) ---------- */
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
-function M(b){
-  const S=D.segments[seg], e=S.engines[b], ks=ENG.map(x=>x.k).filter(k=>on.has(k));
+function M(b,F=D){
+  const S=F.segments[seg], e=S.engines[b], ks=ENG.map(x=>x.k).filter(k=>on.has(k)&&e[k]&&e[k].n);
   const det=mean(ks.map(k=>100*e[k].m/e[k].n)), cr=mean(ks.map(k=>100*e[k].c/e[k].n));
   const sum=f=>ks.reduce((s,k)=>s+e[k][f],0);
   const vis=mean(ks.map(k=>100*e[k].v/e[k].n)), top3=mean(ks.map(k=>100*e[k].t3/e[k].n));
@@ -312,8 +462,8 @@ function M(b){
     m:sum('m'), n:sum('n'), src:sum('src'), cit:sum('cit'),
     sent:sum('sn')?sum('ss')/sum('sn'):NaN};
 }
-function all(){
-  const r={}; BR.forEach(b=>r[b.k]=M(b.k));
+function all(F=D){
+  const r={}; BR.forEach(b=>r[b.k]=M(b.k,F));
   const sd=BR.reduce((s,b)=>s+r[b.k].det,0), sc=BR.reduce((s,b)=>s+r[b.k].cr,0);
   BR.forEach(b=>{r[b.k].sov=100*r[b.k].det/sd; r[b.k].soc=100*r[b.k].cr/sc});
   return r;
@@ -396,7 +546,6 @@ function render(){
   if(P&&P.segments[seg]){const pe=P.segments[seg].engines.Joveo,ks=ENG.map(x=>x.k).filter(k=>on.has(k)&&pe[k]&&pe[k].n);
     const pv=mean(ks.map(k=>100*pe[k].v/pe[k].n)),d=J.vis-pv;vd.className='badge '+(d>0.05?'b-lead':d<-0.05?'b-behind':'b-new');vd.textContent=(d>0.05?'▲ ':d<-0.05?'▼ ':'• ')+Math.abs(d).toFixed(1)+' pts WoW';}
   else{vd.className='badge b-new';vd.textContent='First week';}
-  document.getElementById('histTxt').innerHTML=`${D.week} is the first scored week. Each Monday adds a point,<br>and WoW deltas appear on every tile.`;
   const hasF=Object.keys(S.funnel.Joveo).filter(st=>S.funnel.Joveo[st].n>=20).length>=2; // need ≥2 tagged stages
   document.getElementById('hm').closest('.card').style.display=hasF?'':'none';
   document.getElementById('eyebrow').textContent=`${WK} · ${RANGE} · US English · ${on.size} AI engines · ${S.prompts} common prompts`;
@@ -439,8 +588,7 @@ function render(){
   donut(document.getElementById('sovD'),document.getElementById('sovL'),dv('sov'),'sov',[f1(J.sov)+'%','Joveo SoV']);
   donut(document.getElementById('socD'),document.getElementById('socL'),dv('soc'),'soc',[f1(J.soc)+'%','Joveo share']);
 
-  // trend side list
-  document.getElementById('trendList').innerHTML=`<div style="font-size:12px;color:#9A9AA8;margin-bottom:4px">${D.week} · Visibility</div>`+byVis.map(b=>`<div class="lr ${b.k==='Joveo'?'hl':''}"><div class="nm"><svg width="18" height="8"><line x1="1" y1="4" x2="17" y2="4" stroke="${b.c}" stroke-width="2.5" stroke-linecap="round" ${sec(b.k)?'stroke-dasharray="3 3"':''}/></svg>${b.k}</div><div></div><div class="v num">${f1(R[b.k].vis)}%</div></div>`).join('');
+  renderTrend();
 
   // engines
   document.getElementById('sm').innerHTML=ENG.map(e=>{const rows=BR.map(b=>({b,v:100*S.engines[b.k][e.k].m/S.engines[b.k][e.k].n})).sort((x,y)=>y.v-x.v);
@@ -474,17 +622,167 @@ function render(){
     document.querySelectorAll('.bar[data-h]').forEach(f=>f.style.height=Math.max(3,f.dataset.h)+'%');}));
 }
 
+/* ---------- trend chart (one point per scored week; notes where prompts were added) ---------- */
+const MET={vis:'Visibility Score',det:'Detection rate',sov:'Share of voice',soc:'Share of citations'};
+const DAY=86400000, tms=x=>Date.parse(x+'T00:00:00Z');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function annotations(){ // prompt additions grouped by local date (failed and fully-duplicate adds are not notes)
+  const g={};
+  LOG.forEach(e=>{const n=e.added; if(e.status==='failed'||!n)return; // null until the worker has classified it
+    (g[e.date]=g[e.date]||{date:e.date,n:0,items:[],by:new Set()}); g[e.date].n+=n; if(e.by)g[e.date].by.add(e.by);
+    e.prompts.filter(p=>p.status&&p.status!=='tracked'&&p.status!=='queued').forEach(p=>g[e.date].items.push(p.text));});
+  return Object.values(g).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function renderTrend(){
+  const key=document.getElementById('tMetric').value, el=document.getElementById('tchart');
+  const pts=HIST.map(F=>({F,R:all(F),x:tms(F.monday)+3.5*DAY}));
+  const ann=annotations();
+  const W=Math.max(320,el.clientWidth||800), H=280, m={l:40,r:16,t:34,b:40};
+  const xs=[...pts.map(p=>p.x),...ann.map(a=>tms(a.date)+DAY/2)];
+  let x0=Math.min(...xs)-4*DAY, x1=Math.max(...xs)+4*DAY; if(x1-x0<21*DAY){const c=(x0+x1)/2;x0=c-10.5*DAY;x1=c+10.5*DAY;}
+  const vals=pts.flatMap(p=>BR.map(b=>p.R[b.k][key])).filter(v=>!isNaN(v));
+  const step=[1,2,5,10,20,25,50].find(s=>s*4>=Math.max(...vals,1)*1.1)||25, ymax=step*4;
+  const X=t=>m.l+(t-x0)/(x1-x0)*(W-m.l-m.r), Y=v=>m.t+(1-v/ymax)*(H-m.t-m.b);
+  let g=`<g class="grid">${[0,1,2,3,4].map(i=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(i*step)}" y2="${Y(i*step)}"/><text class="ax" x="${m.l-8}" y="${Y(i*step)+4}" text-anchor="end">${i*step}%</text>`).join('')}</g>`;
+  // week labels
+  g+=pts.map(p=>`<text class="axw" x="${X(p.x)}" y="${H-m.b+18}" text-anchor="middle">W${+p.F.week.split('-W')[1]}</text><text class="ax" x="${X(p.x)}" y="${H-m.b+32}" text-anchor="middle">${dd(p.F.monday)}–${dd(p.F.sunday)}</text>`).join('');
+  // annotations: dashed rule at the exact date + flag
+  g+=ann.map((a,i)=>{const x=X(tms(a.date)+DAY/2), lbl=`+${a.n} prompt${a.n>1?'s':''} · ${dd(a.date)}`, w=lbl.length*6.1+16;
+    const tip=`<h5>${a.n} new prompt${a.n>1?'s':''} added ${dd(a.date)}</h5><p>Scores from this date on include them, so a move here can come from the larger prompt set${a.by.size?' (added by '+esc([...a.by].join(', '))+')':''}.</p>`+a.items.slice(0,8).map(t=>`<div class='row'><span>• ${esc(t)}</span></div>`).join('')+(a.items.length>8?`<div class='src'>+${a.items.length-8} more</div>`:'');
+    return `<g class="ann" data-tip="${esc(tip)}"><line x1="${x}" x2="${x}" y1="${m.t-6}" y2="${H-m.b}"/><rect x="${x-w/2}" y="${m.t-28-(i%2)*0}" width="${w}" height="20" rx="10"/><text x="${x}" y="${m.t-14}" text-anchor="middle">${lbl}</text></g>`}).join('');
+  // lines (Joveo last so it sits on top)
+  const order=[...BR.filter(b=>b.k!=='Joveo'),BR[0]];
+  g+=order.map(b=>{const P2=pts.filter(p=>!isNaN(p.R[b.k][key]));const d=P2.map((p,i)=>(i?'L':'M')+X(p.x)+','+Y(p.R[b.k][key])).join('');
+    return `<path d="${d}" fill="none" stroke="${b.c}" stroke-width="${b.k==='Joveo'?2.5:2}" stroke-linejoin="round" stroke-linecap="round" ${sec(b.k)?'stroke-dasharray="5 4" stroke-opacity=".7"':''}/>`+
+      P2.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.R[b.k][key])}" r="${b.k==='Joveo'?5:4}" fill="${b.c}" ${sec(b.k)?'fill-opacity=".7"':''} stroke="#fff" stroke-width="2"/>`).join('')}).join('');
+  g+=`<line class="xh" id="xh" y1="${m.t}" y2="${H-m.b}" x1="-10" x2="-10" visibility="hidden"/><rect id="hit" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${MET[key]} by week for 6 brands">${g}</svg>`;
+  // crosshair + tooltip: nearest week
+  const hit=el.querySelector('#hit'), xh=el.querySelector('#xh');
+  hit.onmousemove=ev=>{const r=el.getBoundingClientRect(), mx=ev.clientX-r.left; const p=pts.reduce((a,q)=>Math.abs(X(q.x)-mx)<Math.abs(X(a.x)-mx)?q:a,pts[0]); if(!p)return;
+    xh.setAttribute('x1',X(p.x));xh.setAttribute('x2',X(p.x));xh.setAttribute('visibility','visible');
+    const rows=[...BR].sort((a,b)=>p.R[b.k][key]-p.R[a.k][key]).map(b=>tipRow(`<span class='sw' style='display:inline-block;background:${b.c};margin-right:6px'></span>${b.k}`,f1(p.R[b.k][key])+'%')).join('');
+    showTT(xh,`<h5>${p.F.week} · ${dd(p.F.monday)}–${dd(p.F.sunday)}</h5>${rows}<div class='src'>${MET[key]} on ${p.F.segments[seg]&&({all:p.F.prompts.all,nonbranded:p.F.prompts.nonbranded,branded:p.F.prompts.branded})[seg]} ${seg==='all'?'':seg.replace('nb','n-b')+' '}prompts</div>`);
+    tt.style.left=Math.min(r.left+X(p.x)+14,innerWidth-tt.offsetWidth-12)+'px'; tt.style.top=(r.top+m.t)+'px';};
+  hit.onmouseleave=()=>{xh.setAttribute('visibility','hidden');hideTT()};
+  const R=all(), byK=[...BR].sort((a,b)=>R[b.k][key]-R[a.k][key]);
+  document.getElementById('trendList').innerHTML=`<div style="font-size:12px;color:#9A9AA8;margin-bottom:4px">${D.week} · ${MET[key]}</div>`+byK.map(b=>`<div class="lr ${b.k==='Joveo'?'hl':''}"><div class="nm"><svg width="18" height="8"><line x1="1" y1="4" x2="17" y2="4" stroke="${b.c}" stroke-width="2.5" stroke-linecap="round" ${sec(b.k)?'stroke-dasharray="3 3"':''}/></svg>${b.k}</div><div></div><div class="v num">${f1(R[b.k][key])}%</div></div>`).join('');
+  document.getElementById('histTxt').textContent=(pts.length<2?`History starts ${D.week}: each Monday adds a point. `:'')+'Dashed rules mark days new prompts were added; hover one to see which.';
+}
+document.getElementById('tMetric').onchange=renderTrend;
+
+/* ---------- prompts view ---------- */
+const ST={leading:['Leading','b-lead'],needs:['Needs work','b-behind'],nobody:['Nobody visible','b-nobody'],nodata:['No answers yet','b-new']};
+let pBrand='Joveo', pStatus='any';
+const ROWS=D.promptRows||[];
+document.getElementById('fBrand').innerHTML=BR.map(b=>`<option value="${b.k}">${b.k}${b.k==='Joveo'?' (you)':''}</option>`).join('');
+function renderPrompts(){
+  const idx=ENG.map((e,i)=>on.has(e.k)?i:-1).filter(i=>i>=0);
+  const q=document.getElementById('fQ').value.trim().toLowerCase(), sort=document.getElementById('fSort').value;
+  const textOf=r=>(r.tb&&r.tb[pBrand])||r.t;
+  let rows=ROWS.filter(r=>seg==='all'||r.seg===seg).map(r=>({r,s:promptStanding(r.c,pBrand,idx)}));
+  const counts={any:rows.length}; rows.forEach(x=>counts[x.s.status]=(counts[x.s.status]||0)+1);
+  document.getElementById('fStatus').innerHTML=[['any','All'],['leading','Leading'],['needs','Needs work'],['nobody','Nobody visible']].map(([k,l])=>`<button class="fchip" data-st="${k}" aria-pressed="${pStatus===k}">${l} <b class="num">${counts[k]||0}</b></button>`).join('');
+  if(pStatus!=='any') rows=rows.filter(x=>x.s.status===pStatus);
+  if(q) rows=rows.filter(x=>textOf(x.r).toLowerCase().includes(q));
+  const rank={needs:0,leading:1,nobody:2,nodata:3};
+  const cmp={needs:(a,b)=>rank[a.s.status]-rank[b.s.status]||(a.s.gap??0)-(b.s.gap??0),
+    leading:(a,b)=>((a.s.status==='leading'?0:1)-(b.s.status==='leading'?0:1))||(b.s.gap??-1e9)-(a.s.gap??-1e9),
+    vis:(a,b)=>(b.s.mine??-1)-(a.s.mine??-1), az:(a,b)=>textOf(a.r).localeCompare(textOf(b.r))}[sort];
+  rows.sort(cmp);
+  const bc=col(pBrand);
+  document.getElementById('ptbl').innerHTML=`<thead><tr><th>Prompt</th><th><span>${pBrand} on each engine</span></th><th><span>${pBrand} visibility <span class="q" tabindex="0" data-fx="vis">?</span></span></th><th>Best other brand</th><th>Gap</th><th>Status</th></tr></thead><tbody>`+
+    (rows.length?rows.map(({r,s})=>{
+      const dots=ENG.map((e,i)=>{const c=r.c[pBrand][i];const off=!on.has(e.k);
+        const tip=`<h5>${e.l}</h5>${c?tipRow(pBrand,c[1]===0?'not named':c[1]?'named, rank #'+c[1]:'named'):tipRow(pBrand,'no answer')}`;
+        return `<i class="${c?(c[1]!==0?'y':''):'na'}" style="${c&&c[1]!==0?`background:${bc}`:''};${off?'opacity:.3':''}" data-tip="${esc(tip)}"></i>`}).join('');
+      const all6=[...BR].map(b=>({b,v:s.vis[b.k]})).sort((a,b)=>(b.v??-1)-(a.v??-1));
+      const tip=`<h5>${esc(textOf(r))}</h5>`+all6.map(x=>tipRow(x.b.k+(x.b.k===pBrand?' ●':''),x.v==null?'–':f1(x.v)+'%')).join('')+`<div class='src'>Visibility per prompt = rank-weighted, mean over ${idx.length} selected engine${idx.length>1?'s':''}. ${D.week}.</div>`;
+      const gap=s.gap==null?'<td class="na">–</td>':`<td class="num" style="color:${s.gap>0.05?'var(--good)':s.gap<-0.05?'var(--bad)':'var(--ink3)'};font-weight:600">${s.gap>0.05?'+':s.gap<-0.05?'−':'±'}${f1(Math.abs(s.gap))}</td>`;
+      return `<tr><td class="pt" data-tip="${esc(tip)}"><div class="ptx">${esc(textOf(r))}</div><div class="tags">${r.seg==='branded'?'<span class="tg br">Branded</span>':'<span class="tg">Non-branded</span>'}${r.stage?`<span class="tg stg">${r.stage}</span>`:''}</div></td>
+        <td><span class="edots">${dots}</span></td>
+        <td><div class="vcell"><div class="track"><div class="fill" style="background:${bc};width:${s.mine||0}%"></div></div><span class="num" style="font-weight:600">${s.mine==null?'–':f1(s.mine)+'%'}</span></div></td>
+        <td>${s.best&&s.bestV>0?`<span class="bo"><span class="sw ${sec(s.best)?'sec':''}" style="background:${col(s.best)}"></span>${s.best} <span class="num" style="color:var(--ink3)">${f1(s.bestV)}%</span></span>`:'<span class="na" style="color:var(--ink4)">none named</span>'}</td>
+        ${gap}<td><span class="badge ${ST[s.status][1]}">${ST[s.status][0]}</span></td></tr>`}).join('')
+      :`<tr><td colspan="6" style="text-align:center;color:var(--ink3);padding:28px">No prompts match these filters.</td></tr>`)+'</tbody>';
+  document.getElementById('pcount').textContent=`${rows.length} of ${counts.any} ${seg==='all'?'':seg==='branded'?'branded ':'non-branded '}prompts · each is tracked in all 6 brand projects × ${ENG.length} engines · ${D.week}`;
+  const nb=ROWS.filter(r=>r.seg==='nonbranded').length, br=ROWS.length-nb;
+  document.getElementById('pEyebrow').textContent=`${WK} · ${RANGE} · ${ROWS.length} prompts scored`;
+  document.getElementById('pVerdict').innerHTML=`<b>${nb}</b> non-branded and <b>${br}</b> branded prompts are asked in every brand's Rankscale project each week. Pick a brand to see where it leads and where a competitor is named ahead of it.`;
+  renderPending();
+}
+document.getElementById('fBrand').onchange=e=>{pBrand=e.target.value;renderPrompts()};
+document.getElementById('fSort').onchange=renderPrompts;
+document.getElementById('fQ').oninput=renderPrompts;
+document.getElementById('fStatus').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;pStatus=b.dataset.st;renderPrompts()};
+document.getElementById('pCnt').textContent=ROWS.length;
+
+/* pending adds: from the ledger until their answers are in the scored set */
+let live=null, liveLog=null; // operator server present? (static hosting: null)
+const SCORED=new Set(ROWS.map(r=>r.k));
+const PS={queued:'Queued',creating:'Adding to Rankscale',running:'Running now',refreshing:'Refreshing scores',done:'Waiting for this week\'s answers',done_with_errors:'Done with errors',failed:'Failed'};
+function renderPending(){
+  const L=liveLog||LOG;
+  const open=L.filter(e=>e.status!=='failed'||Date.now()-Date.parse(e.at)<3*DAY).filter(e=>{
+    if(['queued','creating','running','refreshing','failed'].includes(e.status))return true;
+    return (e.prompts||[]).some(p=>p.status!=='tracked'&&p.key&&!SCORED.has(p.key));}).slice(-6).reverse();
+  document.getElementById('pending').innerHTML=open.length?`<div class="pend"><h4>${open.some(e=>['queued','creating','running','refreshing'].includes(e.status))?'<span class="spin"></span>':''} Recently added, not yet in the scores</h4>`+
+    open.map(e=>{const ps=(e.prompts||(e.lines||[]).map(t=>({text:t})));return `<div class="pe"><div><b>${dd(e.date)}</b><div class="w">${e.by?esc(e.by):'—'}</div></div>
+      <div><div>${ps.length} prompt${ps.length>1?'s':''}${e.rejected&&e.rejected.length?` · ${e.rejected.length} skipped`:''}</div><ul>${ps.slice(0,5).map(p=>`<li>${esc(p.text)}${p.status==='tracked'?' <span class="tg">already tracked</span>':''}</li>`).join('')}${ps.length>5?`<li>+${ps.length-5} more</li>`:''}</ul>
+      <div class="st">${esc(e.step||'')}</div></div><span class="badge ${e.status==='failed'?'b-behind':e.status.startsWith('done')?'b-new':'b-lead'}">${PS[e.status]||e.status}</span></div>`}).join('')+'</div>':'';
+}
+
+/* ---------- add-prompts drawer ---------- */
+const $=id=>document.getElementById(id);
+function openDrawer(o){$('scrim').classList.toggle('on',o);$('drawer').classList.toggle('on',o);$('drawer').setAttribute('aria-hidden',!o);if(o)setTimeout(()=>(live?$('dText'):$('dClose')).focus(),300)}
+$('addBtn').onclick=()=>openDrawer(true); [$('dClose'),$('dCancel'),$('scrim')].forEach(x=>x.onclick=()=>openDrawer(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')openDrawer(false)});
+function setLive(ok){live=ok;
+  $('dOff').hidden=!!ok; $('dText').disabled=!ok; $('dBy').disabled=!ok;
+  if(!ok)$('dOff').innerHTML=`Adding prompts runs on the operator machine. This page is the read-only copy. To add prompts, open the operator page on that machine (<code>node --env-file=… scripts/serve.mjs</code> → 127.0.0.1:8790), or run the <b>add-prompts</b> GitHub workflow. Architecture: docs/09-prompt-intake.md.`;
+}
+let pvT=null;
+$('dText').oninput=()=>{clearTimeout(pvT);pvT=setTimeout(preview,250)};
+async function preview(){
+  const text=$('dText').value; if(!live||!text.trim()){$('dPrev').innerHTML='';$('dGo').disabled=true;return}
+  const r=await fetch('/api/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}).then(r=>r.json());
+  $('dGo').disabled=!r.ok.length;
+  $('dPrev').innerHTML=`<div style="font-weight:600;margin-bottom:4px">${r.ok.length} prompt${r.ok.length===1?'':'s'} ready · up to ${r.ok.length*24} Rankscale terms (6 projects × 4 engines), run immediately</div>`+
+    r.ok.map(p=>`<div class="pvr"><span class="tg ${p.seg==='branded'?'br':''}" style="font:600 10.5px Inter;border-radius:6px;padding:1px 7px;background:${p.seg==='branded'?'var(--tint)':'#F4F4F8'};color:${p.seg==='branded'?'var(--iris)':'var(--ink4)'}">${p.seg==='branded'?'Branded':'Non-branded'}</span><span>${esc(p.text)}</span></div>`).join('')+
+    r.rejected.map(p=>`<div class="pvr"><span class="badge b-behind">Skipped</span><span>${esc(p.text)} <span style="color:var(--ink4)">— ${esc(p.reason)}</span></span></div>`).join('');
+}
+$('dGo').onclick=async()=>{
+  $('dGo').disabled=true; $('dMsg').textContent='Sending…';
+  const r=await fetch('/api/prompts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('dText').value,by:$('dBy').value})});
+  const j=await r.json();
+  if(!r.ok){$('dMsg').textContent=j.error||'Failed';$('dGo').disabled=false;return}
+  $('dText').value='';$('dPrev').innerHTML='';$('dMsg').textContent='';openDrawer(false);setView('prompts');poll();
+};
+async function poll(){
+  try{liveLog=await fetch('/api/log').then(r=>r.json());}catch{return}
+  renderPending();
+  const busy=liveLog.some(e=>['queued','creating','running','refreshing'].includes(e.status));
+  const finished=liveLog.some(e=>e.status.startsWith('done')&&!LOG.some(x=>x.id===e.id&&x.status===e.status));
+  if(finished&&!busy){location.reload();return}  // server rebuilds the page with fresh scores on load
+  if(busy)setTimeout(poll,4000);
+}
+fetch('/api/health').then(r=>r.ok?r.json():null).then(j=>{setLive(!!(j&&j.ok&&j.rankscaleKey));if(j&&j.ok)poll()}).catch(()=>setLive(false));
+
 /* ---------- controls ---------- */
-const segEl=document.getElementById('seg'), thumb=segEl.querySelector('.thumb');
-function moveThumb(){const b=segEl.querySelector('[aria-pressed=true]');thumb.style.left=b.offsetLeft+'px';thumb.style.width=b.offsetWidth+'px'}
-segEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;segEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));seg=b.dataset.s;moveThumb();render()};
+const segEls=[document.getElementById('seg'),document.getElementById('seg2')];
+function moveThumb(){segEls.forEach(el=>{const b=el.querySelector('[aria-pressed=true]'),t=el.querySelector('.thumb');if(b&&b.offsetWidth){t.style.left=b.offsetLeft+'px';t.style.width=b.offsetWidth+'px'}})}
+function setSeg(s){seg=s;segEls.forEach(el=>el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===seg)));moveThumb();syncHash();render();renderPrompts()}
+segEls.forEach(el=>el.onclick=e=>{const b=e.target.closest('button');if(b)setSeg(b.dataset.s)});
+function setView(v){view=v;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  $('vOverview').hidden=v!=='overview';$('vPrompts').hidden=v!=='prompts';syncHash();moveThumb();if(v==='overview')renderTrend();scrollTo({top:0})}
+document.getElementById('views').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
 document.getElementById('chips').innerHTML=ENG.map(e=>`<button class="chip" aria-pressed="true" data-e="${e.k}"><i></i>${e.l}</button>`).join('');
 document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
   if(on.has(b.dataset.e)&&on.size===1)return; on.has(b.dataset.e)?on.delete(b.dataset.e):on.add(b.dataset.e);
-  b.setAttribute('aria-pressed',on.has(b.dataset.e));render()};
-addEventListener('load',moveThumb); addEventListener('resize',moveThumb);
-segEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===seg));
-render(); setTimeout(moveThumb,50);
+  b.setAttribute('aria-pressed',on.has(b.dataset.e));render();renderPrompts()};
+addEventListener('load',moveThumb); addEventListener('resize',()=>{moveThumb();if(view==='overview')renderTrend()});
+segEls.forEach(el=>el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===seg)));
+render(); renderPrompts(); setView(view); setTimeout(moveThumb,50);
 </script>
 </body>
 </html>

@@ -3,10 +3,10 @@ on:
   schedule: [{ cron: '0 6 * * 1' }]   # Monday 06:00 UTC, last complete ISO week
   workflow_dispatch: { inputs: { week: { description: 'YYYY-Www (blank = last complete)', required: false } } }
 permissions: { contents: write }
+concurrency: { group: geo-data, cancel-in-progress: false }
 jobs:
   run:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: geo } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,5 +17,5 @@ jobs:
           RANKSCALE_JOVEO_BRAND_ID: ${{ secrets.RANKSCALE_JOVEO_BRAND_ID }}
       - run: |
           git config user.name "geo-bot"; git config user.email "geo-bot@users.noreply.github.com"
-          git add data/weeks dist && git commit -m "GEO scorecard $(ls data/weeks | tail -1)" || echo "no change"
+          git add data/weeks dist $(test -f data/prompt-log.json && echo data/prompt-log.json) && git commit -m "GEO scorecard $(ls data/weeks | tail -1)" || echo "no change"
           git push

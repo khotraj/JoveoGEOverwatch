@@ -1,3 +1,4 @@
 data/raw/
 node_modules/
 .env
+data/queue/

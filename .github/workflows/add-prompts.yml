@@ -1,0 +1,29 @@
+name: add-prompts
+# Add prompts without the operator machine: Actions → add-prompts → Run workflow, paste one prompt per line.
+# Same worker as the local server (scripts/intake.mjs): creates the terms in all 6 projects, runs them now,
+# refreshes the current week and commits data/prompt-log.json + data/weeks + dist.
+on:
+  workflow_dispatch:
+    inputs:
+      prompts: { description: 'One prompt per line (use \n between prompts if the box is single-line)', required: true }
+      by: { description: 'Added by', required: false }
+permissions: { contents: write }
+concurrency: { group: geo-data, cancel-in-progress: false }
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/intake.mjs --text "$(printf '%b' "$PROMPTS")" --by "$BY" --source actions
+        env:
+          PROMPTS: ${{ inputs.prompts }}
+          BY: ${{ inputs.by }}
+          TZ: Asia/Kolkata
+          RANKSCALE_API_KEY: ${{ secrets.RANKSCALE_API_KEY }}
+          RANKSCALE_JOVEO_BRAND_ID: ${{ secrets.RANKSCALE_JOVEO_BRAND_ID }}
+      - run: |
+          git config user.name "geo-bot"; git config user.email "geo-bot@users.noreply.github.com"
+          git add data/prompt-log.json data/weeks dist && git commit -m "GEO: prompts added via workflow" || echo "no change"
+          git push

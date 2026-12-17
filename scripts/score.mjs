@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BRANDS, ENGINES, RANK_STEP } from '../config/brands.mjs';
-import { norm, maskBrands, isBranded, commonSet, dedupe, emptyCell, addAnswer, findBrand } from '../lib/metrics.mjs';
+import { norm, maskBrands, isBranded, commonSet, dedupe, emptyCell, addAnswer, findBrand, rankWeight } from '../lib/metrics.mjs';
 import { lastCompleteWeek, weekWindow } from '../lib/week.mjs';
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -50,6 +50,15 @@ const facts = {
 };
 for (const s of SEGS) facts.segments[s] = { engines: {}, funnel: {}, sources: {}, prompts: s === 'all' ? facts.prompts.all : facts.prompts[s] };
 
+// Per-prompt rows for the Prompts tab: {k, seg, stage, t (Joveo's text), tb (per-brand text, branded only),
+//   c: {Brand: [ [v, rank] | null per ENGINES index ]}}  v = rank weight 0..1 (named without rank = 1), rank 0 = not named.
+const rows = new Map();
+const rowOf = (seg, key) => {
+  if (!rows.has(key)) rows.set(key, { k: key, seg, stage: stageByKey.get(key) || null, t: null, tb: seg === 'branded' ? {} : undefined,
+    c: Object.fromEntries(BRANDS.map(b => [b.key, ENGINES.map(() => null)])) });
+  return rows.get(key);
+};
+
 for (const b of BRANDS) {
   const termById = new Map(terms[b.key].map(t => [t.id, t]));
   let execs = read(`${b.key}.executions.json`).filter(e => ENGINES.includes(e.engine));
@@ -66,7 +75,13 @@ for (const b of BRANDS) {
     if (!seg) continue;
     used++;
     const ans = { company: findBrand(b, e.companies, true), citations: e.citations || [] };
-    const stage = stageByKey.get(seg === 'branded' ? maskBrands(text) : norm(text));
+    const key = seg === 'branded' ? maskBrands(text) : norm(text);
+    const stage = stageByKey.get(key);
+    const row = rowOf(seg, key);
+    if (b.key === 'Joveo' || !row.t) row.t = text;
+    if (row.tb) row.tb[b.key] = text;
+    const r = ans.company ? (Number(ans.company.rank) || null) : 0;
+    row.c[b.key][ENGINES.indexOf(e.engine)] = [ans.company ? (r ? +rankWeight(r).toFixed(4) : 1) : 0, r];
     for (const s of ['all', seg]) {
       addAnswer(facts.segments[s].engines[b.key][e.engine], b, ans);
       if (stage) { const f = facts.segments[s].funnel[b.key][stage]; f.n++; if (ans.company) f.m++; }
@@ -83,6 +98,8 @@ for (const b of BRANDS) {
   }
   console.log(`${b.key.padEnd(9)} answers ${String(execs.length).padStart(5)} · in common set ${used}`);
 }
+
+facts.promptRows = [...rows.values()].sort((a, b) => a.seg.localeCompare(b.seg) || a.t.localeCompare(b.t));
 
 const OUT = path.join(ROOT, 'data', 'weeks', week);
 fs.mkdirSync(OUT, { recursive: true });
