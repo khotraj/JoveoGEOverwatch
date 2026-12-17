@@ -32,6 +32,10 @@ h1,h2,h3,.disp{font-family:Poppins,Inter,sans-serif;letter-spacing:-.02em}
 .brandname{font:600 15px Poppins;letter-spacing:-.01em}.brandname span{color:var(--ink4);font:500 12px Inter;margin-left:8px}
 .sp{flex:1}
 .pill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--ink2);font-weight:500}
+.wkpick{position:relative;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 12px;border-radius:99px;background:#fff;border:1px solid var(--line);cursor:pointer;flex:none}
+.wkpick:hover{border-color:#C9C9DC}.wkpick:focus-within{outline:2px solid var(--iris);outline-offset:2px}
+.brandname{white-space:nowrap}.wkpick select{field-sizing:content;appearance:none;-webkit-appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236E6E80' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right center;padding-right:16px;font:500 12.5px Inter;color:var(--ink2);cursor:pointer;outline:0}
+.wkpick .dot.part{background:#D99500;box-shadow:0 0 0 3px rgba(217,149,0,.18)}
 .dot{width:7px;height:7px;border-radius:50%;background:#1DB37A;box-shadow:0 0 0 3px rgba(29,179,122,.18)}
 .seg{position:relative;display:flex;background:#EDEDF4;border-radius:12px;padding:3px}
 .seg button{position:relative;z-index:1;border:0;background:none;font:600 13px Inter;color:var(--ink3);height:32px;padding:0 16px;border-radius:9px;cursor:pointer;transition:color .2s}
@@ -288,7 +292,7 @@ td.na{color:var(--ink4)}
     <button data-s="branded" aria-pressed="false">Branded</button>
   </div>
   <div class="chips" id="chips"></div>
-  <span class="pill"><span class="dot"></span><span id="wkpill"></span></span>
+  <label class="wkpick" title="Pick a week"><span class="dot"></span><select id="wkSel" aria-label="Week"></select></label>
 </div></header>
 
 <main>
@@ -424,9 +428,13 @@ td.na{color:var(--ink4)}
 </aside>
 
 <script>
-const D = /*DATA*/null;
-const P = /*PREV*/null;
-const HIST = /*HIST*/[];   // every scored week up to D (trend)
+const WEEKS = /*WEEKS*/{};  // every scored week's facts, by ISO week
+const WLIST = /*WLIST*/[];  // week picker: current ISO week back to the first pulled week, newest first
+const HP=location.hash.slice(1).split('/');
+const WSEL = HP.find(x=>WEEKS[x]) || /*DEFAULT*/'';   // #2026-W50 picks a week; default = latest scored
+const D = WEEKS[WSEL];
+const P = WEEKS[(WLIST.find(w=>w.week===WSEL)||{}).prev] || null;   // WoW only against the exact previous ISO week
+const HIST = Object.keys(WEEKS).sort().filter(w=>w<=WSEL).map(w=>WEEKS[w]);   // trend: scored weeks up to the shown one
 const LOG = /*LOG*/[];     // data/prompt-log.json (annotations + pending)
 /*LIB*/
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -445,9 +453,8 @@ const ENG = [
   {k:'google_ai_mode_gui',l:'AI Mode'},{k:'bing_ai_mode_gui',l:'Bing AI Mode'}];
 const RANK_STEP = D.formula.rankStep;           // w(rank) = max(0, 1 - (rank-1)/15)
 // default view: non-branded (management decision 2026-12-17). Hash: #prompts/branded etc.
-const HP=location.hash.slice(1).split('/');
 let seg=['all','nonbranded','branded'].find(x=>HP.includes(x))||'nonbranded', view=HP.includes('prompts')?'prompts':'overview', on=new Set(ENG.map(e=>e.k));
-const syncHash=()=>history.replaceState(null,'','#'+(view==='prompts'?'prompts/':'')+seg);
+const syncHash=()=>history.replaceState(null,'','#'+(view==='prompts'?'prompts/':'')+seg+(WSEL!==/*DEFAULT*/''?'/'+WSEL:''));
 
 /* ---------- metrics (same formulas the app will use) ---------- */
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
@@ -541,7 +548,6 @@ function render(){
   const segName={all:'all prompts',nonbranded:'non-branded prompts',branded:'branded prompts'}[seg];
 
   document.getElementById('banner').innerHTML=`<b>${WK} · ${RANGE}</b> · scored on ${D.prompts.all} prompts common to all 6 Rankscale projects (${D.prompts.nonbranded} non-branded · ${D.prompts.branded} branded)${D.missing.length?' · <b>no data for '+D.missing.join(', ')+'</b>':''}`;
-  document.getElementById('wkpill').textContent=D.week+' · '+RANGE.split(',')[0];
   const vd=document.getElementById('visDelta');
   if(P&&P.segments[seg]){const pe=P.segments[seg].engines.Joveo,ks=ENG.map(x=>x.k).filter(k=>on.has(k)&&pe[k]&&pe[k].n);
     const pv=mean(ks.map(k=>100*pe[k].v/pe[k].n)),d=J.vis-pv;vd.className='badge '+(d>0.05?'b-lead':d<-0.05?'b-behind':'b-new');vd.textContent=(d>0.05?'▲ ':d<-0.05?'▼ ':'• ')+Math.abs(d).toFixed(1)+' pts WoW';}
@@ -780,6 +786,15 @@ document.getElementById('chips').innerHTML=ENG.map(e=>`<button class="chip" aria
 document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
   if(on.has(b.dataset.e)&&on.size===1)return; on.has(b.dataset.e)?on.delete(b.dataset.e):on.add(b.dataset.e);
   b.setAttribute('aria-pressed',on.has(b.dataset.e));render();renderPrompts()};
+// week picker: relative labels from the viewer's today; a new week reloads the page with #…/YYYY-Www
+(()=>{const now=new Date(),t=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()),mon0=t-((new Date(t).getUTCDay()||7)-1)*DAY;
+  const rel=w=>{const n=Math.round((mon0-tms(w.monday))/(7*DAY));return n===0?'This week':n===1?'Last week':n>1?n+' weeks ago':'Week'};
+  const rng=w=>{const a=dd(w.monday),b=dd(w.sunday);return a.split(' ')[0]===b.split(' ')[0]?a+'–'+b.split(' ')[1]:a+' – '+b};
+  const sel=$('wkSel'), cur=WLIST.find(w=>w.week===WSEL), live=cur&&rel(cur)==='This week';
+  sel.innerHTML=WLIST.map(w=>`<option value="${w.week}" title="ISO ${w.week}" ${w.scored?'':'disabled'} ${w.week===WSEL?'selected':''}>${rel(w)} · ${rng(w)}${!w.scored?' · no data':''}</option>`).join('');
+  if(live){document.querySelector('.wkpick .dot').classList.add('part');sel.title='This week is still running: answers so far, Monday to today'}
+  $('wkSel').closest('.wkpick').title=(cur?'ISO '+cur.week+(live?' · in progress: answers so far, Monday to today':''):'')+' · pick another week';
+  sel.onchange=()=>{location.hash=(view==='prompts'?'prompts/':'')+seg+'/'+sel.value;location.reload()};})();
 addEventListener('load',moveThumb); addEventListener('resize',()=>{moveThumb();if(view==='overview')renderTrend()});
 segEls.forEach(el=>el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===seg)));
 render(); renderPrompts(); setView(view); setTimeout(moveThumb,50);

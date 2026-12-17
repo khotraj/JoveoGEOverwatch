@@ -1,0 +1,4 @@
+# Static site: dist/index.html is built and committed by scripts/build.mjs (and the GitHub workflows); Netlify only publishes it.
+[build]
+  publish = "dist"
+  command = ""
